@@ -1,4 +1,6 @@
+import LumnosHeading from "./components/LumnosHeading";
 import Navbar from "./components/Navbar";
+import Slider from "./components/Slider";
 
 export default function Home() {
   return (
@@ -6,15 +8,18 @@ export default function Home() {
       <header>
         <Navbar />
 
-        <div className="flex items-end justify-between mx-8 mt-40 mb-8">
-          <h1 className="text-[200px] leading-[0] relative">
-            LUMNOS<span className="text-3xl inline-block -translate-y-[110px]">TM</span>
-          </h1>
-          <p className="text-right text-xl">
-            Dream Big, We'll <br /> <i className="text-primary">Design It.</i>
+        <div className="flex items-end justify-between mx-4 mt-40 mb-8">
+          <LumnosHeading />
+          <p className="text-right text-2xl font-bold">
+            Dream Big, We'll <br />
+            <i className="text-primary font-thin text-3xl font-serif">Design It.</i>
           </p>
         </div>
+
+        <Slider />
       </header>
+
+      <div className="h-screen"></div>
     </>
   );
 }

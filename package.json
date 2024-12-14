@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "autoprefixer": "^10.4.20",
+    "embla-carousel-class-names": "^8.5.1",
+    "embla-carousel-react": "^8.5.1",
     "framer-motion": "^11.14.4",
     "lenis": "^1.1.18",
     "next": "15.1.0",
