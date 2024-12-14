@@ -28,7 +28,7 @@ const options = {
 import React, { useCallback, useEffect, useRef } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 
-const TWEEN_FACTOR_BASE = 0.2;
+const TWEEN_FACTOR_BASE = 0.1;
 
 const numberWithinRange = (number, min, max) => Math.min(Math.max(number, min), max);
 
@@ -78,7 +78,7 @@ const Slider = () => {
         }
 
         const tweenValue = 1 - Math.abs(diffToTarget * tweenFactor.current);
-        const scale = numberWithinRange(tweenValue, 0, 1).toString();
+        const scale = numberWithinRange(tweenValue, 0.9, 1).toString();
         const tweenNode = tweenNodes.current[slideIndex];
         tweenNode.style.transform = `scale(${scale})`;
       });
