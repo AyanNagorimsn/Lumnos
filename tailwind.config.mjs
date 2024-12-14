@@ -10,11 +10,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        black: "rgb(var(--black) / <alpha-value>)",
-        white: "rgb(var(--white) / <alpha-value>)",
+        black: "rgb(var(--black))",
+        white: "rgb(var(--white))",
 
-        primary: "rgb(var(--primary) / <alpha-value>)",
-        text: "rgb(var(--text) / <alpha-value>)",
+        primary: "rgb(var(--primary))",
+        text: "rgb(var(--text))",
       },
     },
   },

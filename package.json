@@ -9,9 +9,9 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@nextui-org/react": "^2.6.8",
     "autoprefixer": "^10.4.20",
     "framer-motion": "^11.14.4",
+    "lenis": "^1.1.18",
     "next": "15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

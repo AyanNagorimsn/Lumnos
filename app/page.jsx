@@ -6,7 +6,7 @@ export default function Home() {
       <header>
         <Navbar />
 
-        <div className="flex items-end justify-between mx-8 mt-40 mb-8 text-primary">
+        <div className="flex items-end justify-between mx-8 mt-40 mb-8">
           <h1 className="text-[200px] leading-[0] relative">
             LUMNOS<span className="text-3xl inline-block -translate-y-[110px]">TM</span>
           </h1>
