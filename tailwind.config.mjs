@@ -1,3 +1,5 @@
+import autoprefixer from "autoprefixer";
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -8,10 +10,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        black: "rgb(var(--black) / <alpha-value>)",
+        white: "rgb(var(--white) / <alpha-value>)",
+
+        primary: "rgb(var(--primary) / <alpha-value>)",
+        text: "rgb(var(--text) / <alpha-value>)",
       },
     },
   },
-  plugins: [],
+  plugins: [autoprefixer],
 };
