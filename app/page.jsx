@@ -7,7 +7,7 @@ import Slider from "./components/Slider";
 export default function Home() {
   return (
     <>
-      <header className="h-screen ">
+      <header className="h-screen">
         <Navbar />
 
         <div className="flex items-end justify-between mx-4 mt-40 mb-8">
@@ -19,7 +19,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="h-screen">
+      <div>
         <TextReveal
           message={
             "‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ At Lumnos, design isn’t just about looks—it’s about creating experiences that resonate and results that matter. Let’s illuminate your brand’s potential together."
