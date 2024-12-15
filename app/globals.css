@@ -14,7 +14,7 @@
 
   --primary: 229, 176, 38;
 
-  --text: 226, 226, 218;
+  --text: 226, 226, 216;
 
   /* IGNORE THESE */
   --primaryHover: 52 111 229;
@@ -22,6 +22,11 @@
   --blackLighter: 51 51 51;
   --danger: 255 0 0;
   --dangerHover: 235 0 0;
+}
+
+i {
+  font-family: serif;
+  font-weight: 500;
 }
 
 body {
@@ -62,49 +67,4 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
-}
-
-.embla {
-  width: 100%;
-  margin: auto;
-  --slide-spacing: 1rem;
-  --slide-size: 100%;
-
-  --slide-spacing-sm: 1.6rem;
-  --slide-size-sm: 40%;
-
-  --slide-spacing-lg: 0rem;
-  --slide-size-lg: calc(120% / 5);
-}
-
-.embla__viewport {
-  overflow: hidden;
-}
-
-.embla__container {
-  backface-visibility: hidden;
-  display: flex;
-  touch-action: pan-y pinch-zoom;
-}
-.embla__slide {
-  min-width: 0;
-  flex: 0 0 var(--slide-size);
-  padding-left: var(--slide-spacing);
-}
-
-.embla__slide__number {
-  transform-origin: top;
-}
-
-@media (min-width: 750px) {
-  .embla__slide {
-    flex: 0 0 var(--slide-size-sm);
-    padding-left: var(--slide-spacing-sm);
-  }
-}
-@media (min-width: 1080px) {
-  .embla__slide {
-    flex: 0 0 var(--slide-size-lg);
-    padding-left: var(--slide-spacing-lg);
-  }
 }
