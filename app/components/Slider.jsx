@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Slide1 from "@/public/images/slide1.png";
-import Slide2 from "@/public/images/slide5.png";
-import Slide3 from "@/public/images/slide4.png";
+import Slide1 from "../../public/images/slide1.webp";
+import Slide2 from "../../public/images/slide5.webp";
+import Slide3 from "../../public/images/slide4.webp";
 
 const Slider = () => {
   return (
