@@ -1,51 +1,47 @@
 import type { Metadata } from "next";
-import { Inter, Libre_Baskerville } from "next/font/google";
-import "./globals.css";
-import Navbar from "./components/Navbar";
-import localFont from 'next/font/local'
-import Footer from "./components/Footer";
-const inter = Inter({
-    subsets: ["latin"],
-    variable: "--font-inter",
-});
-const libreBaskerville = Libre_Baskerville({
-    subsets: ["latin", "latin-ext"],
-    weight: ["400", "700"],
+import localFont from "next/font/local";
+import { Inter } from "next/font/google";
 
-    variable: "--font-baskerville",
+import "./globals.css";
+
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
 });
 
 const coolvetica = localFont({
-    src: './fonts/coolvetica.ttf',
-    variable: '--font-coolvetica',
-})
-
+  src: "./fonts/coolvetica.ttf",
+  variable: "--font-coolvetica",
+});
 
 const libreItalic = localFont({
-    src: './fonts/librebaskervilleitalic.ttf',
-    variable: '--font-libre-italic'
-})
+  src: "./fonts/librebaskervilleitalic.ttf",
+  variable: "--font-serif",
+});
 
 export const metadata: Metadata = {
-    title: "Lumnos",
-    description: "The ultimate web design studio.",
+  title: "Lumnos",
+  description: "The ultimate web design studio.",
 };
 
 export default function RootLayout({
-                                       children,
-                                   }: Readonly<{
-    children: React.ReactNode;
+  children,
+}: Readonly<{
+  children: React.ReactNode;
 }>) {
-    return (
-        <html lang="en">
-        <body
-            className={`dark relative ${libreItalic.variable} ${coolvetica.variable} overflow-x-hidden  ${inter.variable} ${libreBaskerville.variable} font-sans antialiased`}
-        >
+  return (
+    <html lang="en">
+      <body
+        className={`dark relative ${libreItalic.variable} ${coolvetica.variable} ${inter.variable} overflow-x-hidden font-sans antialiased`}
+      >
         <Navbar />
         {children}
 
         <Footer />
-        </body>
-        </html>
-    );
+      </body>
+    </html>
+  );
 }
