@@ -7,6 +7,11 @@
   src: url("../public/fonts/coolvetica rg.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "CustomSerif";
+  src: url("../public/fonts/serif.ttf") format("truetype");
+}
+
 :root {
   /* Currently used colors */
   --black: 21 21 21;
@@ -25,7 +30,7 @@
 }
 
 i {
-  font-family: serif;
+  font-family: "CustomSerif";
   font-weight: 500;
 }
 
@@ -37,6 +42,10 @@ body {
 
 .cool {
   font-family: "Cool";
+}
+
+.serif {
+  font-family: "CustomSerif";
 }
 
 /* Scrollbar */
