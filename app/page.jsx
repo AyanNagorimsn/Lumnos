@@ -10,13 +10,15 @@ export default function Home() {
   return (
     <ReactLenis root>
       <header className="h-screen">
-        <div className="flex lg:flex-row flex-col w-full justify-between lg:items-end items-start pr-5">
-          <h1 className="relative select-none font-coolvetica text-[18vw] xl:-mb-[4.2rem] lg:-mb-5 mt-[2%]">
+        <div className="bg-white/5 h-96 mt-32 mx-8 rounded-3xl"></div>
+
+        <div className="flex px-8 lg:flex-row flex-col w-full justify-between lg:items-end items-start">
+          <h1 className="relative leading-none select-none font-coolvetica text-[18vw]">
             LUMNOS
             <span className="absolute left-[98%] top-[20%] font-sans text-[3vw] font-bold">TM</span>
           </h1>
 
-          <h2 className="mb-[4%] text-end xl:text-5xl whitespace-nowrap lg:text-2xl text-xl font-coolvetica flex flex-col gap-3">
+          <h2 className="mb-[1.5%] text-end xl:text-5xl whitespace-nowrap lg:text-3xl text-xl font-coolvetica flex flex-col gap-3">
             <span>
               Dream Big. We'll <br />{" "}
             </span>
@@ -28,7 +30,7 @@ export default function Home() {
       <div>
         <TextReveal
           message={
-            "‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ At Lumnos, design isn’t just about looks—it’s about creating experiences that resonate and results that matter. Let’s illuminate your brand’s potential together."
+            "                                          design isn’t just about looks—it’s about creating experiences that resonate and results that matter. Let’s illuminate your brand’s potential together."
           }
         />
       </div>

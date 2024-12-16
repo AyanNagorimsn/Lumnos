@@ -35,7 +35,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`dark relative ${libreItalic.variable} ${coolvetica.variable} ${inter.variable} overflow-x-hidden font-sans antialiased`}
+        className={`dark no-scrollbar relative ${libreItalic.variable} ${coolvetica.variable} ${inter.variable} overflow-x-hidden font-sans antialiased`}
       >
         <Navbar />
         {children}

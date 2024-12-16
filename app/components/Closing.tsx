@@ -22,12 +22,12 @@ const Closing = () => {
   return (
     <motion.section
       ref={ref}
-      className="px-4 py-8 md:py-12 lg:py-16 w-full mt-10 md:mt-16 lg:mt-20"
+      className="px-4 py-8 z-20 relative bg-black  md:py-12 lg:py-16 w-full mt-10 md:mt-16 lg:mt-20 rounded-b-[35px]"
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
       variants={sectionVariants}
     >
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center">
+      <div className="flex mb-40 flex-col lg:flex-row justify-between items-start lg:items-center">
         <motion.h2
           className="text-primary text-4xl md:text-5xl lg:text-6xl font-bold font-coolvetica tracking-widest mb-6 lg:mb-0"
           variants={itemVariants}

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function Footer() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLSpanElement | null>(null);
 
   // Use state for container height
+  const [hoveredIndex, setHoveredIndex] = useState<null | number>(null);
   const [containerHeight, setContainerHeight] = useState(400);
 
   useEffect(() => {
@@ -57,9 +58,9 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full mt-40 text-black tracking-wider p-8 pt-12 bg-footerBg pb-0">
+    <footer className="w-full -mt-12 text-black tracking-widest p-8 pt-24 bg-footerBg pb-0">
       <div className="w-full flex flex-col lg:flex-row justify-between">
-        <h1 className="font-coolvetica text-3xl lg:text-5xl">
+        <h1 className="font-coolvetica text-4xl lg:text-6xl">
           LET’S ILLUMINATE <i className="pr-2 inline-block scale-y-[0.9] origin-bottom">YOUR</i>{" "}
           IDEAS
         </h1>
@@ -86,19 +87,22 @@ export default function Footer() {
       </div>
 
       <div className="mt-5 lg:mt-24  flex flex-col lg:flex-row justify-between gap-2">
-        <div className="space-x-10">
+        <div className="space-x-10 z-30">
           {pages.map((v, index) => (
-            <Fragment key={index}>
-              <Link
-                href={v.link}
-                className={`uppercase font-bold transition-opacity text-xl  duration-300 text-md opacity-75`}
-              >
-                {v.name}
-              </Link>
-            </Fragment>
+            <Link
+              key={index}
+              href={v.link}
+              className={`uppercase font-bold transition-opacity duration-500 text-xl ${
+                hoveredIndex !== null && hoveredIndex !== index ? "opacity-50" : "opacity-100"
+              }`}
+              onMouseEnter={() => setHoveredIndex(index)}
+              onMouseLeave={() => setHoveredIndex(null)}
+            >
+              {v.name}
+            </Link>
           ))}
         </div>
-        <h1 className="font-medium opacity-75 font-coolvetica text-3xl  tracking-wider">LUMNOS™</h1>
+        <h1 className="font-medium opacity-75 font-coolvetica text-3xl tracking-wider">LUMNOS™</h1>
       </div>
 
       <div>
@@ -108,14 +112,14 @@ export default function Footer() {
           ref={containerRef}
         >
           <span
-            className="absolute leading-none top-0 left-0 font-coolvetica  whitespace-nowrap text-center font-bold uppercase"
+            className="absolute tracking-wide select-none z-20 pointer-events-auto leading-none top-0 left-0 font-coolvetica  whitespace-nowrap text-center font-bold uppercase"
             ref={textRef}
           >
             LET’S TALK
           </span>
         </div>
 
-        <div className="flex justify-between opacity-75 text-md font-coolvetica border-t border-black/15 py-4">
+        <div className="flex justify-between opacity-75 text-xl font-coolvetica border-t border-black/15 py-4">
           <button onClick={() => {}}>PRIVACY POLICY</button>
           <span>COPYRIGHT &copy; ACO 2024</span>
           <div className="flex gap-1">
