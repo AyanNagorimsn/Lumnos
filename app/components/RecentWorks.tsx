@@ -56,14 +56,14 @@ const RecentWorks = () => {
         ref={containerRef}
       >
         <span
-          className="absolute tracking-wide select-none z-20 pointer-events-auto leading-none top-0 left-0 font-coolvetica  whitespace-nowrap text-primary text-center font-bold uppercase"
+          className="absolute tracking-wide text-[10vw] select-none z-20 pointer-events-auto leading-none top-0 left-0 font-coolvetica text-center whitespace-nowrap text-primary"
           ref={textRef}
         >
           RECENT WORKS
         </span>
       </div>
 
-      <div className="bg-white/5 h-[100vh] mt-32 mx-8 rounded-3xl"></div>
+      <div className="bg-white/5 h-[100vh] mt-32 rounded-3xl"></div>
     </section>
   );
 };

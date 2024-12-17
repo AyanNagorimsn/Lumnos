@@ -58,22 +58,21 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full -mt-12 text-black tracking-widest p-8 pt-24 bg-footerBg pb-0">
+    <footer className="w-full font-sans -mt-12 text-black p-8 pt-20 bg-footerBg pb-0">
       <div className="w-full flex flex-col lg:flex-row justify-between">
-        <h1 className="font-coolvetica text-4xl lg:text-6xl">
-          LET’S ILLUMINATE <i className="pr-2 inline-block scale-y-[0.9] origin-bottom">YOUR</i>{" "}
-          IDEAS
+        <h1 className="text-4xl lg:4xl xl:5xl 2xl:text-6xl font-bold">
+          LET’S ILLUMINATE <i>YOUR</i> IDEAS
         </h1>
 
         <div className="flex flex-col gap-1 mt-2">
-          <h1 className="font-medium tracking-widest mb-3 text-xl font-coolvetica">CONTACTS</h1>
+          <h1 className="font-bold mb-3 text-lg 2xl:text-xl">CONTACTS</h1>
           <a href="mailto:someone@gmail.com" className="uppercase text-lg font-semibold opacity-75">
             someone@gmail.com
           </a>
           <p className="text-lg font-semibold opacity-75">+87 98 1123 497</p>
         </div>
         <div className="flex flex-col gap-1 mt-2">
-          <h1 className="font-medium tracking-widest mb-3 text-xl font-coolvetica pr-7">SOCIALS</h1>
+          <h1 className="font-bold mb-3 text-lg 2xl:text-xl">SOCIALS</h1>
           <a href="#" className="uppercase text-lg font-semibold opacity-75">
             BEHANCE
           </a>
@@ -92,8 +91,8 @@ export default function Footer() {
             <Link
               key={index}
               href={v.link}
-              className={`uppercase font-bold transition-opacity duration-500 text-xl ${
-                hoveredIndex !== null && hoveredIndex !== index ? "opacity-50" : "opacity-100"
+              className={`uppercase font-semibold transition-opacity duration-500 lg:text-lg 2xl:text-xl 3xl:text-2xl ${
+                hoveredIndex !== null && hoveredIndex !== index ? "opacity-50" : "opacity-75"
               }`}
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
@@ -112,14 +111,14 @@ export default function Footer() {
           ref={containerRef}
         >
           <span
-            className="absolute tracking-wide select-none z-20 pointer-events-auto leading-none top-0 left-0 font-coolvetica  whitespace-nowrap text-center font-bold uppercase"
+            className="absolute select-none z-20 pointer-events-auto leading-none top-0 left-0 font-coolvetica whitespace-nowrap text-center uppercase"
             ref={textRef}
           >
             LET’S TALK
           </span>
         </div>
 
-        <div className="flex justify-between opacity-75 text-xl font-coolvetica border-t border-black/15 py-4">
+        <div className="flex justify-between opacity-75 text-xl font-semibold border-t border-black/15 py-4">
           <button onClick={() => {}}>PRIVACY POLICY</button>
           <span>COPYRIGHT &copy; ACO 2024</span>
           <div className="flex gap-1">
