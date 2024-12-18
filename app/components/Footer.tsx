@@ -58,7 +58,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full font-sans -mt-12 text-black p-8 pt-20 bg-footerBg pb-0">
+    <footer className="w-full font-sans -mt-12 text-black p-3 xs:p-8 pt-20 bg-footerBg pb-0">
       <div className="w-full flex flex-col lg:flex-row justify-between">
         <h1 className="text-4xl lg:4xl xl:5xl 2xl:text-6xl font-bold">
           LET’S ILLUMINATE <i>YOUR</i> IDEAS
@@ -137,7 +137,7 @@ export default function Footer() {
           </span>
         </div>
 
-        <div className="flex justify-between opacity-75 text-sm xl:text-xl font-semibold border-t border-black/15 py-4">
+        <div className="flex justify-between opacity-75 text-xs md:text-sm xl:text-xl font-semibold border-t border-black/15 py-4">
           <button onClick={() => {}}>PRIVACY POLICY</button>
           <span>COPYRIGHT &copy; ACO 2024</span>
           <div className="flex gap-1">
@@ -148,7 +148,7 @@ export default function Footer() {
               data-name="1-Arrow Up"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 32 32"
-              className="w-6 h-4 self-center"
+              className="size-3 md:size-4 self-center"
             >
               <path
                 strokeWidth={1}

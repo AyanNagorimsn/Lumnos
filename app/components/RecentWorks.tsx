@@ -49,7 +49,7 @@ const RecentWorks = () => {
   };
 
   return (
-    <section className="mx-8">
+    <section className="mx-4 xs:mx-8">
       <div
         style={{ height: `${containerHeight}px` }}
         className="mt-24 w-full mx-auto relative overflow-x-hidden no-scrollbar"
@@ -63,7 +63,7 @@ const RecentWorks = () => {
         </span>
       </div>
 
-      <div className="bg-white/5 h-[100vh] mt-32 rounded-3xl"></div>
+      <div className="bg-white/5 h-[100vh] mt-8 lg:mt-32 rounded-3xl"></div>
     </section>
   );
 };

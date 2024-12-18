@@ -15,10 +15,10 @@ const TextReveal = ({ message }) => {
   return (
     <section
       ref={paraRef}
-      className="font-futura flex h-screen items-center font-semibold justify-center text-2xl lg:text-3xl xl:text-4xl 2xl:text-5xl 3xl:text-6xl 4xl:text-7xl"
+      className="font-futura flex h-[70vh] lg:h-screen items-center font-semibold justify-center text-2xl lg:text-3xl xl:text-4xl 2xl:text-5xl 3xl:text-6xl 4xl:text-7xl"
     >
       <div className="relative">
-        <p className="z-2 mx-auto flex w-[75vw] flex-wrap">
+        <p className="z-2 mx-auto flex w-full px-4 lg:px-0 lg:w-[75vw] flex-wrap">
           {words.map((word, i) => {
             let start = i / words.length;
             let end = start + 1 / words.length;
@@ -30,7 +30,7 @@ const TextReveal = ({ message }) => {
             );
           })}
         </p>
-        <p className="absolute left-0 top-0  mx-auto flex w-[75vw] flex-wrap">
+        <p className="absolute left-0 top-0  mx-auto flex w-full px-4 lg:px-0 lg:w-[75vw] flex-wrap">
           {words.map((word, i) => {
             return <Word key={i}>{word}</Word>;
           })}

@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { Fragment, useState, useEffect } from "react";
-import { Menu } from "lucide-react";
-import { useInView } from "framer-motion";
 
 export default function Navbar() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -40,7 +38,7 @@ export default function Navbar() {
     <>
       {/* Navbar */}
       <nav
-        className={`w-full navbar items-center lg:py-6 px-8 mix-blend-difference flex flex-row justify-between fixed top-0 z-50 transition-transform duration-500 ${
+        className={`w-full navbar items-center py-2 lg:py-6 px-8 mix-blend-difference flex flex-row justify-between fixed top-0 z-50 transition-transform duration-500 ${
           hideNavbar ? "-translate-y-full" : "translate-y-0"
         }`}
       >
@@ -64,12 +62,14 @@ export default function Navbar() {
 
         {/* Mobile Menu */}
         <div className="md:hidden">
-          <Menu
+          <h2
             onClick={() => setMenuOpen(!menuOpen)}
-            className={`cursor-pointer transition-transform duration-300 ${
+            className={`cursor-pointer text-xl transition-transform duration-300 ${
               menuOpen ? "rotate-90" : ""
             }`}
-          />
+          >
+            MENU
+          </h2>
           <div
             className={`absolute top-16 left-0 w-full bg-black p-4 transition-all duration-300 ${
               menuOpen
@@ -94,7 +94,7 @@ export default function Navbar() {
         </div>
 
         {/* Logo */}
-        <h1 className="font-coolvetica lg:text-3xl 2xl:4xl 3xl:text-5xl">LUMNOS™</h1>
+        <h1 className="font-coolvetica text-2xl lg:text-3xl 2xl:4xl 3xl:text-5xl">LUMNOS™</h1>
       </nav>
     </>
   );

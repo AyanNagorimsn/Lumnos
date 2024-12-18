@@ -22,7 +22,7 @@ const Closing = () => {
   return (
     <motion.section
       ref={ref}
-      className="px-8 z-20 relative bg-black w-full mt-10 md:mt-16 lg:mt-20 rounded-b-[40px]"
+      className="px-4 xs:px-8 z-20 relative bg-black w-full mt-10 md:mt-16 lg:mt-20 rounded-b-3xl lg:rounded-b-[40px]"
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
       variants={sectionVariants}
