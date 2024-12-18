@@ -103,14 +103,8 @@ export default function Footer() {
       </div>
 
       <div className="mt-10 lg:mt-24 flex flex-row justify-between gap-2">
-        <div className="space-x-10 z-30">
-          <button
-            className="md:hidden font-semibold transition-opacity duration-500 text-2xl text-[#151515BF]"
-            onClick={() => {}}
-          >
-            MENU
-          </button>
-          <div className={`md:flex hidden space-x-10 z-30`}>
+        <div className="w-full space-x-10 z-30">
+          <div className="flex justify-between md:justify-normal space-x-10 z-30">
             {pages.map((v, index) => (
               <Link
                 key={index}
@@ -126,7 +120,7 @@ export default function Footer() {
             ))}
           </div>
         </div>
-        <h1 className="font-medium opacity-75 font-coolvetica text-4xl md:text-3xl tracking-wider">
+        <h1 className="font-medium md:flex hidden opacity-75 font-coolvetica text-4xl md:text-3xl tracking-wider">
           LUMNOS™
         </h1>
       </div>
@@ -134,7 +128,7 @@ export default function Footer() {
       <div>
         <div
           style={{ height: `${containerHeight}px` }}
-          className="md:-mt-12 w-full relative overflow-x-hidden no-scrollbar"
+          className="lg:-mt-10 xl:-mt-12 w-full relative overflow-x-hidden no-scrollbar"
           ref={containerRef}
         >
           <span
