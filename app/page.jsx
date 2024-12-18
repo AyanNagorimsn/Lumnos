@@ -9,7 +9,7 @@ import Closing from "./components/Closing";
 export default function Home() {
   return (
     <ReactLenis root>
-      <header className="h-screen">
+      <header className="h-screen flex flex-col">
         <HeroShowcase />
 
         <div className="flex px-8 lg:flex-row flex-col w-full justify-between lg:items-end items-start">
@@ -18,7 +18,7 @@ export default function Home() {
             <span className="absolute left-[98%] top-[20%] font-sans text-[3vw] font-bold">TM</span>
           </h1>
 
-          <h2 className="mb-[1.5%] text-end xl:text-5xl whitespace-nowrap lg:text-3xl text-xl font-coolvetica flex flex-col gap-3">
+          <h2 className="mb-[1.5%] text-end xl:text-3xl whitespace-nowrap lg:text-2xl text-base font-coolvetica flex flex-col gap-3">
             <span>
               Dream Big. We'll <br />{" "}
             </span>

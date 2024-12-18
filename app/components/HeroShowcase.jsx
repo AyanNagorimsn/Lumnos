@@ -18,7 +18,9 @@ const HeroShowcase = () => {
     setGap(navbar.offsetHeight);
   }
 
-  return <div style={{ marginTop: `${gap}px` }} className="bg-white/5 h-96 mx-8 rounded-3xl"></div>;
+  return (
+    <div style={{ marginTop: `${gap}px` }} className="bg-white/5 flex-grow mx-8 rounded-3xl"></div>
+  );
 };
 
 export default HeroShowcase;

@@ -64,28 +64,45 @@ export default function Footer() {
           LET’S ILLUMINATE <i>YOUR</i> IDEAS
         </h1>
 
-        <div className="flex flex-col gap-1 mt-2">
-          <h1 className="font-bold mb-3 text-lg 2xl:text-xl">CONTACTS</h1>
-          <a href="mailto:someone@gmail.com" className="uppercase text-lg font-semibold opacity-75">
-            someone@gmail.com
-          </a>
-          <p className="text-lg font-semibold opacity-75">+87 98 1123 497</p>
-        </div>
-        <div className="flex flex-col gap-1 mt-2">
-          <h1 className="font-bold mb-3 text-lg 2xl:text-xl">SOCIALS</h1>
-          <a href="#" className="uppercase text-lg font-semibold opacity-75">
-            BEHANCE
-          </a>
-          <a href="#" className="uppercase text-lg font-semibold opacity-75">
-            DISCORD
-          </a>
-          <a href="#" className="uppercase text-lg font-semibold opacity-75">
-            X
-          </a>
-        </div>
+        {[
+          {
+            title: "CONTACTS",
+            items: [
+              { type: "link", href: "mailto:someone@gmail.com", text: "someone@gmail.com" },
+              { type: "text", text: "+87 98 1123 497" },
+            ],
+          },
+          {
+            title: "SOCIALS",
+            items: [
+              { type: "link", href: "#", text: "BEHANCE" },
+              { type: "link", href: "#", text: "DISCORD" },
+              { type: "link", href: "#", text: "X" },
+            ],
+          },
+        ].map((section, index) => (
+          <div key={index} className="flex flex-col gap-1 mt-2">
+            <h1 className="font-bold mt-3 lg:mt-0 lg:mb-3 text-lg 2xl:text-xl">{section.title}</h1>
+            {section.items.map((item, idx) =>
+              item.type === "link" ? (
+                <a
+                  key={idx}
+                  href={item.href}
+                  className="uppercase lg:text-sm 2xl:text-lg font-semibold opacity-75"
+                >
+                  {item.text}
+                </a>
+              ) : (
+                <p key={idx} className="lg:text-sm 2xl:text-lg font-semibold opacity-75">
+                  {item.text}
+                </p>
+              )
+            )}
+          </div>
+        ))}
       </div>
 
-      <div className="mt-5 lg:mt-24  flex flex-col lg:flex-row justify-between gap-2">
+      <div className="mt-5 lg:mt-24 flex flex-col md:flex-row justify-between gap-2">
         <div className="space-x-10 z-30">
           {pages.map((v, index) => (
             <Link
@@ -101,7 +118,9 @@ export default function Footer() {
             </Link>
           ))}
         </div>
-        <h1 className="font-medium opacity-75 font-coolvetica text-3xl tracking-wider">LUMNOS™</h1>
+        <h1 className="font-medium opacity-75 hidden md:block font-coolvetica text-3xl tracking-wider">
+          LUMNOS™
+        </h1>
       </div>
 
       <div>
@@ -118,7 +137,7 @@ export default function Footer() {
           </span>
         </div>
 
-        <div className="flex justify-between opacity-75 text-xl font-semibold border-t border-black/15 py-4">
+        <div className="flex justify-between opacity-75 text-sm xl:text-xl font-semibold border-t border-black/15 py-4">
           <button onClick={() => {}}>PRIVACY POLICY</button>
           <span>COPYRIGHT &copy; ACO 2024</span>
           <div className="flex gap-1">
