@@ -1,23 +1,21 @@
-"use client";
-
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+'use client';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 
 export default function Footer() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLSpanElement | null>(null);
 
-  // Use state for container height
   const [hoveredIndex, setHoveredIndex] = useState<null | number>(null);
   const [containerHeight, setContainerHeight] = useState(400);
 
   useEffect(() => {
     resizeText();
 
-    window.addEventListener("resize", resizeText);
+    window.addEventListener('resize', resizeText);
 
     return () => {
-      window.removeEventListener("resize", resizeText);
+      window.removeEventListener('resize', resizeText);
     };
   }, []);
 
@@ -35,7 +33,7 @@ export default function Footer() {
 
     while (min <= max) {
       const mid = Math.floor((min + max) / 2);
-      text.style.fontSize = mid + "px";
+      text.style.fontSize = mid + 'px';
 
       if (text.offsetWidth <= containerWidth) {
         min = mid + 1;
@@ -44,17 +42,15 @@ export default function Footer() {
       }
     }
 
-    text.style.fontSize = max + "px";
-
-    // Update state with the new container height
+    text.style.fontSize = max + 'px';
     setContainerHeight(text.offsetHeight);
   };
 
   const pages = [
-    { name: "Home", link: "/home" },
-    { name: "about", link: "/about" },
-    { name: "work", link: "/work" },
-    { name: "contact", link: "/contact" },
+    { name: 'Home', link: '/home' },
+    { name: 'about', link: '/about' },
+    { name: 'work', link: '/work' },
+    { name: 'contact', link: '/contact' }
   ];
 
   return (
@@ -64,61 +60,73 @@ export default function Footer() {
           LET’S ILLUMINATE <i>YOUR</i> IDEAS
         </h1>
 
-        {[
-          {
-            title: "CONTACTS",
-            items: [
-              { type: "link", href: "mailto:someone@gmail.com", text: "someone@gmail.com" },
-              { type: "text", text: "+87 98 1123 497" },
-            ],
-          },
-          {
-            title: "SOCIALS",
-            items: [
-              { type: "link", href: "#", text: "BEHANCE" },
-              { type: "link", href: "#", text: "DISCORD" },
-              { type: "link", href: "#", text: "X" },
-            ],
-          },
-        ].map((section, index) => (
-          <div key={index} className="flex flex-col gap-1 mt-2">
-            <h1 className="font-bold mt-3 lg:mt-0 lg:mb-3 text-lg 2xl:text-xl">{section.title}</h1>
-            {section.items.map((item, idx) =>
-              item.type === "link" ? (
-                <a
-                  key={idx}
-                  href={item.href}
-                  className="uppercase lg:text-sm 2xl:text-lg font-semibold opacity-75"
-                >
-                  {item.text}
-                </a>
-              ) : (
-                <p key={idx} className="lg:text-sm 2xl:text-lg font-semibold opacity-75">
-                  {item.text}
-                </p>
-              )
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-5 lg:mt-24 flex flex-col md:flex-row justify-between gap-2">
-        <div className="space-x-10 z-30">
-          {pages.map((v, index) => (
-            <Link
-              key={index}
-              href={v.link}
-              className={`uppercase font-semibold transition-opacity duration-500 lg:text-lg 2xl:text-xl 3xl:text-2xl ${
-                hoveredIndex !== null && hoveredIndex !== index ? "opacity-50" : "opacity-75"
-              }`}
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
-            >
-              {v.name}
-            </Link>
+        <div className="flex gap-20">
+          {[
+            {
+              title: 'CONTACTS',
+              items: [
+                { type: 'link', href: 'mailto:someone@gmail.com', text: 'someone@gmail.com' },
+                { type: 'text', text: '+87 98 1123 497' }
+              ]
+            },
+            {
+              title: 'SOCIALS',
+              items: [
+                { type: 'link', href: '#', text: 'BEHANCE' },
+                { type: 'link', href: '#', text: 'DISCORD' },
+                { type: 'link', href: '#', text: 'X' }
+              ]
+            }
+          ].map((section, index) => (
+            <div key={index} className="flex flex-col gap-1 mt-2">
+              <h1 className="font-bold mt-3 lg:mt-0 lg:mb-3 text-lg 2xl:text-xl">
+                {section.title}
+              </h1>
+              {section.items.map((item, idx) =>
+                item.type === 'link' ? (
+                  <a
+                    key={idx}
+                    href={item.href}
+                    className="uppercase lg:text-sm 2xl:text-lg font-semibold opacity-75"
+                  >
+                    {item.text}
+                  </a>
+                ) : (
+                  <p key={idx} className="lg:text-sm 2xl:text-lg font-semibold opacity-75">
+                    {item.text}
+                  </p>
+                )
+              )}
+            </div>
           ))}
         </div>
-        <h1 className="font-medium opacity-75 hidden md:block font-coolvetica text-3xl tracking-wider">
+      </div>
+
+      <div className="mt-10 lg:mt-24 flex flex-row justify-between gap-2">
+        <div className="space-x-10 z-30">
+          <button
+            className="md:hidden font-semibold transition-opacity duration-500 text-2xl text-[#151515BF]"
+            onClick={() => {}}
+          >
+            MENU
+          </button>
+          <div className={`md:flex hidden space-x-10 z-30`}>
+            {pages.map((v, index) => (
+              <Link
+                key={index}
+                href={v.link}
+                className={`uppercase font-semibold transition-opacity duration-500 lg:text-lg 2xl:text-xl 3xl:text-2xl ${
+                  hoveredIndex !== null && hoveredIndex !== index ? 'opacity-50' : 'opacity-75'
+                }`}
+                onMouseEnter={() => setHoveredIndex(index)}
+                onMouseLeave={() => setHoveredIndex(null)}
+              >
+                {v.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <h1 className="font-medium opacity-75 font-coolvetica text-4xl md:text-3xl tracking-wider">
           LUMNOS™
         </h1>
       </div>
@@ -126,7 +134,7 @@ export default function Footer() {
       <div>
         <div
           style={{ height: `${containerHeight}px` }}
-          className="-mt-12 w-full relative overflow-x-hidden no-scrollbar"
+          className="md:-mt-12 w-full relative overflow-x-hidden no-scrollbar"
           ref={containerRef}
         >
           <span
@@ -137,11 +145,11 @@ export default function Footer() {
           </span>
         </div>
 
-        <div className="flex justify-between opacity-75 text-xs md:text-sm xl:text-xl font-semibold border-t border-black/15 py-4">
+        <div className="flex justify-between opacity-75 text-sm xl:text-xl font-semibold border-t border-black/15 py-4">
           <button onClick={() => {}}>PRIVACY POLICY</button>
           <span>COPYRIGHT &copy; ACO 2024</span>
-          <div className="flex gap-1">
-            <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          <div className="gap-1 hidden md:flex">
+            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
               BACK TO TOP
             </button>
             <svg
