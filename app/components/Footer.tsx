@@ -132,7 +132,7 @@ export default function Footer() {
           ref={containerRef}
         >
           <span
-            className="absolute select-none z-20 pointer-events-auto leading-none top-0 left-0 font-coolvetica whitespace-nowrap text-center uppercase"
+            className="absolute select-none z-20 pointer-events-auto leading-none top-0 left-0 font-coolvetica whitespace-nowrap text-center uppercase overflow-hidden"
             ref={textRef}
           >
             LET’S TALK
