@@ -36,7 +36,7 @@ export default function Work() {
   ];
 
   return (
-    <div className="flex flex-col pt-10 lg:pt-0 mb-[10rem] 2xl:mb-[12rem]">
+    <div className="flex flex-col pt-10 lg:pt-0 mb-[10rem] md:mb-[11rem] xl:mb-[12rem] 2xl:mb-[14rem]">
       <div className="flex flex-grow px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
         <h1 className="relative leading-none select-none font-coolvetica lg:mt-10 text-[18vw]">
           WORK
