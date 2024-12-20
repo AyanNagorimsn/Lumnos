@@ -62,7 +62,7 @@ export default function Work() {
               onMouseEnter={() => setHoveredProject(project)}
               onMouseLeave={() => setHoveredProject(null)}
             >
-              <h3 className="text-left font-montserrat font-bold text-[#E2E2DA] opacity-50 group-hover:opacity-100 cursor-pointer whitespace-nowrap text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl">
+              <h3 className="text-left tracking-wider font-coolvetica font-bold text-[#E2E2DA] opacity-50 group-hover:opacity-100 cursor-pointer whitespace-nowrap text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl">
                 {project.title}
               </h3>
               {hoveredProject?.title === project.title && (

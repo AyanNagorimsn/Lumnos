@@ -22,11 +22,6 @@ const libreItalic = localFont({
   variable: '--font-serif'
 });
 
-const montserrat = localFont({
-  src: './fonts/montserrat.ttf',
-  variable: '--font-montserrat'
-});
-
 export const metadata: Metadata = {
   title: 'Lumnos',
   description: 'The ultimate web design studio.'
@@ -40,7 +35,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`dark no-scrollbar relative ${libreItalic.variable} ${coolvetica.variable} ${inter.variable} ${montserrat.variable} overflow-x-hidden font-sans antialiased`}
+        className={`dark no-scrollbar relative ${libreItalic.variable} ${coolvetica.variable} ${inter.variable} overflow-x-hidden font-sans antialiased`}
       >
         <Navbar />
         {children}

@@ -29,8 +29,7 @@ export default {
       fontFamily: {
         sans: ['var(--font-inter)'],
         coolvetica: ['var(--font-coolvetica)'],
-        serif: ['var(--font-serif)'],
-        montserrat: ['var(--font-montserrat)']
+        serif: ['var(--font-serif)']
       },
       borderRadius: {
         lg: 'var(--radius)',
