@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 
 const RecentWorks = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -12,10 +12,10 @@ const RecentWorks = () => {
   useEffect(() => {
     resizeText();
 
-    window.addEventListener("resize", resizeText);
+    window.addEventListener('resize', resizeText);
 
     return () => {
-      window.removeEventListener("resize", resizeText);
+      window.removeEventListener('resize', resizeText);
     };
   }, []);
 
@@ -33,7 +33,7 @@ const RecentWorks = () => {
 
     while (min <= max) {
       const mid = Math.floor((min + max) / 2);
-      text.style.fontSize = mid + "px";
+      text.style.fontSize = mid + 'px';
 
       if (text.offsetWidth <= containerWidth) {
         min = mid + 1;
@@ -42,7 +42,7 @@ const RecentWorks = () => {
       }
     }
 
-    text.style.fontSize = max + "px";
+    text.style.fontSize = max + 'px';
 
     // Update state with the new container height
     setContainerHeight(text.offsetHeight);
