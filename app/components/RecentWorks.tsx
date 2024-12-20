@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import Image from 'next/image';
+import workImage1 from '@/public/images/nexus.webp';
+import workImage2 from '@/public/images/genretrade.webp';
+
+import { useInView } from 'framer-motion';
+
 const RecentWorks = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLSpanElement | null>(null);
@@ -48,11 +54,13 @@ const RecentWorks = () => {
     setContainerHeight(text.offsetHeight);
   };
 
+   
+
   return (
     <section className="mx-4 xs:mx-8">
       <div
         style={{ height: `${containerHeight}px` }}
-        className="mt-24 w-full mx-auto relative overflow-x-hidden no-scrollbar"
+        className="mt-24 sticky top-8  w-full mx-auto z-10 overflow-x-hidden no-scrollbar"
         ref={containerRef}
       >
         <span
@@ -63,7 +71,87 @@ const RecentWorks = () => {
         </span>
       </div>
 
-      <div className="bg-white/5 h-[100vh] mt-8 lg:mt-32 rounded-3xl"></div>
+    <span>Not Completed!!</span>
+
+      <div className="flex justify-between mt-[40vh]">
+        <article className="w-fit">
+          <div className="relative bg-[#E2E2DA] px-14 py-28">
+            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
+              Genretrade
+            </h1>
+            <Image src={workImage2} className="w-64" alt="workImage1" />
+          </div>
+
+          <div className="flex font-semibold justify-between">
+            <h2>JUN</h2>
+            <h2>2024</h2>
+          </div>
+        </article>
+
+        <article className="w-fit">
+          <div className="relative bg-[#E2E2DA] px-20 py-36">
+            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
+              Nexus
+            </h1>
+            <Image src={workImage1} className="w-72" alt="workImage1" />
+          </div>
+
+          <div className="flex font-semibold justify-between">
+            <h2>JUN</h2>
+            <h2>2024</h2>
+          </div>
+        </article>
+      </div>
+
+      <div className="flex justify-between mt-[20vh] ml-[10vw]">
+        <article className="w-fit">
+          <div className="relative bg-[#E2E2DA] px-20 py-40">
+            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
+              Nexus
+            </h1>
+            <Image src={workImage1} className="w-96" alt="workImage1" />
+          </div>
+
+          <div className="flex font-semibold justify-between">
+            <h2>JUN</h2>
+            <h2>2024</h2>
+          </div>
+        </article>
+      </div>
+
+      <div className="flex justify-between mt-[20vh]">
+
+        <article className="w-fit">
+          <div className="relative bg-[#E2E2DA] px-20 py-36">
+            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
+              Nexus
+            </h1>
+            <Image src={workImage1} className="w-72" alt="workImage1" />
+          </div>
+
+          <div className="flex font-semibold justify-between">
+            <h2>JUN</h2>
+            <h2>2024</h2>
+          </div>
+        </article>
+
+        <article className="w-fit">
+          <div className="relative bg-[#E2E2DA] px-14 py-28">
+            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
+              Genretrade
+            </h1>
+            <Image src={workImage2} className="w-64" alt="workImage1" />
+          </div>
+
+          <div className="flex font-semibold justify-between">
+            <h2>JUN</h2>
+            <h2>2024</h2>
+          </div>
+        </article>
+
+        
+      </div>
+
     </section>
   );
 };
