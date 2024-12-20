@@ -36,9 +36,9 @@ export default function Work() {
   ];
 
   return (
-    <div className="h-screen flex flex-col pt-10 lg:pt-0 mb-[4rem] xl:mb-[10rem] 2xl:mb-[12rem]">
-      <div className="flex flex-grow px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start lg:mt-[-15%] xl:mt-[-10%] 2xl:mt-0">
-        <h1 className="relative leading-none select-none font-coolvetica lg:mt-0 mt-4 text-[18vw]">
+    <div className="flex flex-col pt-10 lg:pt-0 mb-[10rem] 2xl:mb-[12rem]">
+      <div className="flex flex-grow px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
+        <h1 className="relative leading-none select-none font-coolvetica lg:mt-10 text-[18vw]">
           WORK
         </h1>
 
@@ -53,7 +53,7 @@ export default function Work() {
         </h2>
       </div>
 
-      <div className="relative flex flex-col lg:flex-row flex-grow lg:mt-[10rem]">
+      <div className="relative flex flex-col lg:flex-row flex-grow mt-[3rem] md:mt-[5rem] lg:mt-[10rem]">
         <div className="flex flex-col gap-4 px-24 w-full">
           {projects.map((project, i) => (
             <div
