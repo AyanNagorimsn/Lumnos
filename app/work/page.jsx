@@ -68,7 +68,7 @@ export default function Work() {
               <img
                 src={project.image}
                 alt={project.title}
-                className={`absolute ml-[20vw] lg:ml-[25vw] top-1/2 transform -translate-y-1/2 scale-[0.4] transition-opacity duration-500 border border-[#E2E2DA] border-opacity-15 hidden md:block ${
+                className={`absolute ml-[10vw] lg:ml-[15vw] top-1/2 transform -translate-y-1/2 scale-[0.4] transition-opacity duration-500 border border-[#E2E2DA] border-opacity-15 hidden md:block ${
                   hoveredProject?.title === project.title ? 'opacity-100' : 'opacity-0'
                 }`}
               />
