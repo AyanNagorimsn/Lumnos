@@ -54,7 +54,7 @@ export default function Work() {
       </div>
 
       <div className="relative flex flex-col lg:flex-row flex-grow mt-[3rem] md:mt-[5rem] lg:mt-[10rem]">
-        <div className="flex flex-col gap-4 px-24 w-full">
+        <div className="flex flex-col gap-4 px-24 md:pl-[15rem] xl:pl-[25rem] w-full">
           {projects.map((project, i) => (
             <div
               key={i}
@@ -62,16 +62,16 @@ export default function Work() {
               onMouseEnter={() => setHoveredProject(project)}
               onMouseLeave={() => setHoveredProject(null)}
             >
-              <h3 className="text-left tracking-widest font-coolvetica font-bold text-[#E2E2DA] opacity-50 group-hover:opacity-100 cursor-pointer whitespace-nowrap text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl">
+              <h3 className="text-left tracking-wider font-coolvetica text-[#E2E2DA] opacity-50 group-hover:opacity-100 cursor-pointer whitespace-nowrap text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl">
                 {project.title}
               </h3>
-              {hoveredProject?.title === project.title && (
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="absolute ml-[25vw] lg:ml-[30vw] top-1/2 transform -translate-y-1/2 scale-[0.4] fade-in-out border border-[#E2E2DA] border-opacity-15 hidden md:block"
-                />
-              )}
+              <img
+                src={project.image}
+                alt={project.title}
+                className={`absolute ml-[20vw] lg:ml-[25vw] top-1/2 transform -translate-y-1/2 scale-[0.4] transition-opacity duration-500 border border-[#E2E2DA] border-opacity-15 hidden md:block ${
+                  hoveredProject?.title === project.title ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
             </div>
           ))}
         </div>
