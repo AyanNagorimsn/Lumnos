@@ -57,7 +57,7 @@ export default function Navbar() {
         }`}
       >
         {/* Desktop Navigation */}
-        <div className="hidden md:flex flex-row gap-14">
+        <div className="hidden md:flex flex-row gap-12">
           {pages.map((v, index) => (
             <Fragment key={index}>
               <Link

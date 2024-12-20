@@ -36,8 +36,10 @@ export default function Work() {
   ];
 
   return (
-    <div className="flex flex-col pt-10 lg:pt-0 mb-[10rem] md:mb-[11rem] xl:mb-[12rem] 2xl:mb-[14rem]">
-      <div className="flex flex-grow px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
+    // <section className="z-20 relative bg-black w-full rounded-b-3xl lg:rounded-b-[40px]">
+
+    <section className="flex relative z-20 bg-black flex-col pt-10 lg:pt-0 pb-[10rem] md:pb-[11rem] xl:pb-[12rem] 2xl:mb-[pb-4rem] rounded-b-3xl lg:rounded-b-[40px]">
+      <div className="flex flex-grow px-4 xs:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
         <h1 className="relative leading-none select-none font-coolvetica lg:mt-10 text-[18vw]">
           WORK
         </h1>
@@ -76,6 +78,6 @@ export default function Work() {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
