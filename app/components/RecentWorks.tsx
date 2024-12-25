@@ -60,7 +60,7 @@ const RecentWorks = () => {
     <section className="mx-4 xs:mx-8">
       <div
         style={{ height: `${containerHeight}px` }}
-        className="mt-24 sticky top-8  w-full mx-auto overflow-x-hidden no-scrollbar"
+        className="mt-24 sticky top-8 w-full mx-auto overflow-x-hidden no-scrollbar"
         ref={containerRef}
       >
         <span
@@ -146,8 +146,7 @@ const RecentWorks = () => {
           </div>
         </article>
       </div>
-      <div style={{ height: `${containerHeight + 30}px` }}></div>
-
+      <div style={{ height: `${containerHeight -10}px` }}></div>
     </section>
   );
 };
