@@ -60,7 +60,7 @@ const RecentWorks = () => {
     <section className="mx-4 xs:mx-8">
       <div
         style={{ height: `${containerHeight}px` }}
-        className="mt-24 sticky top-8  w-full mx-auto z-10 overflow-x-hidden no-scrollbar"
+        className="mt-24 sticky top-8  w-full mx-auto overflow-x-hidden no-scrollbar"
         ref={containerRef}
       >
         <span
@@ -70,8 +70,6 @@ const RecentWorks = () => {
           RECENT WORKS
         </span>
       </div>
-
-    <span>Not Completed!!</span>
 
       <div className="flex justify-between mt-[40vh]">
         <article className="w-fit">
@@ -120,7 +118,6 @@ const RecentWorks = () => {
       </div>
 
       <div className="flex justify-between mt-[20vh]">
-
         <article className="w-fit">
           <div className="relative bg-[#E2E2DA] px-20 py-36">
             <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
@@ -148,9 +145,8 @@ const RecentWorks = () => {
             <h2>2024</h2>
           </div>
         </article>
-
-        
       </div>
+      <div style={{ height: `${containerHeight + 30}px` }}></div>
 
     </section>
   );
