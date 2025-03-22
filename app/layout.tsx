@@ -24,7 +24,10 @@ const libreItalic = localFont({
 
 export const metadata: Metadata = {
   title: 'Lumnos',
-  description: 'The ultimate web design studio.'
+  description: 'The ultimate web design studio.',
+  icons: {
+    icon: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({

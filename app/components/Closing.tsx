@@ -3,6 +3,9 @@
 import Marble from '../../public/images/marble.webp';
 import Image from 'next/image';
 
+import { FaArrowRight  } from "react-icons/fa";
+
+
 const Closing = () => {
   return (
     <section className="px-4 xs:px-8 z-20 relative bg-black w-full mt-16 md:mt-24 lg:mt-32 rounded-b-3xl lg:rounded-b-[40px]">
@@ -22,13 +25,15 @@ const Closing = () => {
       <div className="flex mx-auto w-full lg:max-w-[80%] mt-0 lg:mt-20">
         <div className="hidden lg:block lg:w-1/2"></div>
         <div className="w-full lg:w-1/2">
-          <p className="text-text opacity-75 text-xl lg:text-xl xl:text-2xl 2xl:text-3xl mt-12">
+          <p className="text-[#E2E2DABB]  text-xl md:text-2xl lg:text-32xl xl:text-4xl mt-16">
             Our team of visionary designers and strategists works collaboratively to transform ideas
             into engaging digital realities. We value creativity, functionality, and innovation in
             every project we undertake.
           </p>
-          <button className="my-12 lg:my-20 xl:my-30 2xl:my-40 font-coolvetica text-[4vw] lg:text-[3.4vw] tracking-wide">
-            LEARN MORE -&gt;
+           
+
+          <button className="my-12 flex items-center gap-1 md:gap-4 lg:my-20 xl:my-30 2xl:my-40 font-coolvetica text-[4vw] lg:text-[3.4vw] tracking-wide">
+            LEARN MORE <FaArrowRight  className='inline-block size-5 md:size-8 lg:size-10'/>
           </button>
         </div>
       </div>

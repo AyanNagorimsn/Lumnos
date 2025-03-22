@@ -2,6 +2,9 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+import { FaArrowUp } from "react-icons/fa";
+
+
 export default function Footer() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLSpanElement | null>(null);
@@ -142,22 +145,11 @@ export default function Footer() {
         <div className="flex justify-between opacity-75 text-sm xl:text-xl font-semibold border-t border-black/15 py-4">
           <button onClick={() => {}}>PRIVACY POLICY</button>
           <span>COPYRIGHT &copy; ACO 2024</span>
-          <div className="gap-1 hidden md:flex">
+          <div className="gap-2 items-center hidden md:flex">
             <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
               BACK TO TOP
             </button>
-            <svg
-              data-name="1-Arrow Up"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 32 32"
-              className="size-3 md:size-4 self-center"
-            >
-              <path
-                strokeWidth={1}
-                stroke="black"
-                d="m26.71 10.29-10-10a1 1 0 0 0-1.41 0l-10 10 1.41 1.41L15 3.41V32h2V3.41l8.29 8.29z"
-              />
-            </svg>
+            <FaArrowUp className='size-6'/>
           </div>
         </div>
       </div>

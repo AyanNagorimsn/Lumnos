@@ -18,7 +18,7 @@ export default function Home() {
             <span className="absolute left-[98%] top-[20%] font-sans text-[3vw] font-bold">TM</span>
           </h1>
 
-          <h2 className="lg:mb-[1.5%] text-end xl:text-3xl whitespace-nowrap lg:text-2xl text-2xl lg:w-[unset] w-full font-coolvetica flex flex-col gap-1 lg:gap-3">
+          <h2 className="lg:mb-[1.5%] text-end xl:text-4xl whitespace-nowrap lg:text-3xl text-3xl lg:w-[unset] w-full font-coolvetica flex flex-col gap-1 lg:gap-3">
             <span>
               Dream Big. We'll <br />{" "}
             </span>

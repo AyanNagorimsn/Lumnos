@@ -54,13 +54,82 @@ const RecentWorks = () => {
     setContainerHeight(text.offsetHeight);
   };
 
-   
+  const sections = [
+    {
+      id: 1,
+      articles: [
+        {
+          id: "genretrade",
+          title: "Genretrade",
+          bgColor: "#E2E2DA",
+          px: "px-14",
+          py: "py-28",
+          imgWidth: "w-64",
+          imgSrc: workImage2,
+          date: { month: "JUN", year: "2024" },
+        },
+        {
+          id: "nexus",
+          title: "Nexus",
+          bgColor: "#E2E2DA",
+          px: "px-20",
+          py: "py-36",
+          imgWidth: "w-96",
+          imgSrc: workImage1,
+          date: { month: "JUN", year: "2024" },
+        },
+      ],
+      containerClass: "flex justify-between mt-[40vh]",
+    },
+    {
+      id: 2,
+      articles: [
+        {
+          id: "nexus-large",
+          title: "Nexus",
+          bgColor: "#E2E2DA",
+          px: "px-24",
+          py: "py-48",
+          imgSrc: workImage1,
+          imgWidth: "w-[32rem]",
+          date: { month: "JUN", year: "2024" },
+        },
+      ],
+      containerClass: "flex justify-between mt-[35vh] ml-[12vw]",
+    },
+    {
+      id: 3,
+      articles: [
+        {
+          id: "sectionID",
+          title: "Genretrade",
+          bgColor: "#E2E2DA",
+          px: "px-20",
+          py: "py-36",
+          imgWidth: "w-96",
+          imgSrc: workImage2,
+          date: { month: "JUN", year: "2024" },
+        },
+        {
+          id: "nexus",
+          title: "Nexus",
+          bgColor: "#E2E2DA",
+          px: "px-20",
+          py: "py-28",
+          imgWidth: "w-64",
+          imgSrc: workImage1,
+          date: { month: "JUN", year: "2024" },
+        },
+      ],
+      containerClass: "flex justify-between mt-[35vh]",
+    },
+  ];
 
   return (
     <section className="mx-4 xs:mx-8">
       <div
         style={{ height: `${containerHeight}px` }}
-        className="mt-24 sticky top-8 w-full mx-auto overflow-x-hidden no-scrollbar"
+        className="mt-32 sticky top-8 w-full mx-auto overflow-x-hidden no-scrollbar"
         ref={containerRef}
       >
         <span
@@ -71,82 +140,35 @@ const RecentWorks = () => {
         </span>
       </div>
 
-      <div className="flex justify-between mt-[40vh]">
-        <article className="w-fit">
-          <div className="relative bg-[#E2E2DA] px-14 py-28">
-            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
-              Genretrade
-            </h1>
-            <Image src={workImage2} className="w-64" alt="workImage1" />
-          </div>
+      <div className='relative z-30'>
+        {sections.map((section) => (
+          <div key={section.id} className={section.containerClass}>
+            {section.articles.map((article) => (
+              <article key={article.id} className={`w-fit ${article.id === 'sectionID' ? "mt-[35vh]" : ""}`}>
+                <div
+                  className={`relative bg-[${article.bgColor}] ${article.px} ${article.py}`}
+                >
+                  <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
+                    {article.title}
+                  </h1>
+                  <Image
+                    src={article.imgSrc}
+                    className={article.imgWidth}
+                    alt={article.title}
+                  />
+                </div>
 
-          <div className="flex font-semibold justify-between">
-            <h2>JUN</h2>
-            <h2>2024</h2>
+                <div className="flex font-semibold justify-between">
+                  <h2>{article.date.month}</h2>
+                  <h2>{article.date.year}</h2>
+                </div>
+              </article>
+            ))}
           </div>
-        </article>
-
-        <article className="w-fit">
-          <div className="relative bg-[#E2E2DA] px-20 py-36">
-            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
-              Nexus
-            </h1>
-            <Image src={workImage1} className="w-72" alt="workImage1" />
-          </div>
-
-          <div className="flex font-semibold justify-between">
-            <h2>JUN</h2>
-            <h2>2024</h2>
-          </div>
-        </article>
+        ))}
       </div>
-
-      <div className="flex justify-between mt-[20vh] ml-[10vw]">
-        <article className="w-fit">
-          <div className="relative bg-[#E2E2DA] px-20 py-40">
-            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
-              Nexus
-            </h1>
-            <Image src={workImage1} className="w-96" alt="workImage1" />
-          </div>
-
-          <div className="flex font-semibold justify-between">
-            <h2>JUN</h2>
-            <h2>2024</h2>
-          </div>
-        </article>
-      </div>
-
-      <div className="flex justify-between mt-[20vh]">
-        <article className="w-fit">
-          <div className="relative bg-[#E2E2DA] px-20 py-36">
-            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
-              Nexus
-            </h1>
-            <Image src={workImage1} className="w-72" alt="workImage1" />
-          </div>
-
-          <div className="flex font-semibold justify-between">
-            <h2>JUN</h2>
-            <h2>2024</h2>
-          </div>
-        </article>
-
-        <article className="w-fit">
-          <div className="relative bg-[#E2E2DA] px-14 py-28">
-            <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
-              Genretrade
-            </h1>
-            <Image src={workImage2} className="w-64" alt="workImage1" />
-          </div>
-
-          <div className="flex font-semibold justify-between">
-            <h2>JUN</h2>
-            <h2>2024</h2>
-          </div>
-        </article>
-      </div>
-      <div style={{ height: `${containerHeight -10}px` }}></div>
+      
+      <div style={{ height: `${containerHeight + 20}px` }}></div>
     </section>
   );
 };
