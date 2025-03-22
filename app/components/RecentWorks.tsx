@@ -61,7 +61,6 @@ const RecentWorks = () => {
         {
           id: "genretrade",
           title: "Genretrade",
-          bgColor: "#E2E2DA",
           px: "px-14",
           py: "py-28",
           imgWidth: "w-64",
@@ -71,7 +70,6 @@ const RecentWorks = () => {
         {
           id: "nexus",
           title: "Nexus",
-          bgColor: "#E2E2DA",
           px: "px-20",
           py: "py-36",
           imgWidth: "w-96",
@@ -87,7 +85,6 @@ const RecentWorks = () => {
         {
           id: "nexus-large",
           title: "Nexus",
-          bgColor: "#E2E2DA",
           px: "px-24",
           py: "py-48",
           imgSrc: workImage1,
@@ -103,7 +100,6 @@ const RecentWorks = () => {
         {
           id: "sectionID",
           title: "Genretrade",
-          bgColor: "#E2E2DA",
           px: "px-20",
           py: "py-36",
           imgWidth: "w-96",
@@ -113,7 +109,6 @@ const RecentWorks = () => {
         {
           id: "nexus",
           title: "Nexus",
-          bgColor: "#E2E2DA",
           px: "px-20",
           py: "py-28",
           imgWidth: "w-64",
@@ -146,7 +141,7 @@ const RecentWorks = () => {
             {section.articles.map((article) => (
               <article key={article.id} className={`w-fit ${article.id === 'sectionID' ? "mt-[35vh]" : ""}`}>
                 <div
-                  className={`relative bg-[${article.bgColor}] ${article.px} ${article.py}`}
+                  className={`relative bg-[#e2e2da] ${article.px} ${article.py}`}
                 >
                   <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
                     {article.title}
