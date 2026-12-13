@@ -57,7 +57,7 @@ const Word = ({ children, progress, range }) => {
       }
       className="mr-3 mt-2"
     >
-      {children === "TOGETHER." ? <i>{children}</i> : children}
+      {children === "TOGETHER." ? <i className="text-primary">{children}</i> : children}
     </motion.span>
   );
 };

@@ -128,7 +128,7 @@ const RecentWorks = () => {
         ref={containerRef}
       >
         <span
-          className="absolute tracking-wide text-[10vw] select-none z-20 pointer-events-auto leading-none top-0 left-0 font-coolvetica text-center whitespace-nowrap text-primary"
+          className="absolute tracking-wide text-[10vw] select-none z-20 pointer-events-auto leading-none top-0 left-0 font-display text-center whitespace-nowrap text-primary"
           ref={textRef}
         >
           RECENT WORKS

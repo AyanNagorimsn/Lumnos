@@ -1,5 +1,4 @@
-import Shard from '../../public/images/shard.webp';
-import Image from 'next/image';
+import Shape from './Shape';
 
 export default function ServicesSection() {
   const services = [
@@ -28,11 +27,11 @@ export default function ServicesSection() {
 
   return (
     <section className="px-4 xs:px-8 py-8 md:py-12 lg:py-16 w-full mt-10 md:mt-16 lg:mt-20">
-      <h2 className="hidden lg:block text-primary text-4xl md:text-5xl lg:text-6xl xl:text-8xl font-bold font-coolvetica tracking-widest">
+      <h2 className="hidden lg:block text-primary text-4xl md:text-5xl lg:text-6xl xl:text-8xl font-bold font-display tracking-widest">
         CRAFTING BOLD DIGITAL <br /> <span className='mt-8 inline-block'>EXPERIENCES</span>
       </h2>
       {/* Mobile heading */}
-      <h2 className="block lg:hidden text-primary text-4xl md:text-5xl lg:text-6xl xl:text-8xl font-bold font-coolvetica tracking-widest">
+      <h2 className="block lg:hidden text-primary text-4xl md:text-5xl lg:text-6xl xl:text-8xl font-bold font-display tracking-widest">
         CRAFTING BOLD DIGITAL EXPERIENCES
       </h2>
 
@@ -66,11 +65,9 @@ export default function ServicesSection() {
           ))}
         </div>
 
-        <Image
-          src={Shard}
-          alt={'Shard 3d image'}
-          className="w-1/5 self-center lg:self-end hidden lg:block"
-        />
+        <div className="w-1/5 aspect-square self-center lg:self-end hidden lg:block">
+          <Shape type="star" />
+        </div>
       </section>
     </section>
   );

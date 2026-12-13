@@ -85,7 +85,9 @@ export default function Navbar() {
         </div>
 
         {/* Logo */}
-        <h1 className="font-coolvetica text-2xl lg:text-3xl 2xl:4xl 3xl:text-5xl">LUMNOS™</h1>
+        <h1 className="font-display text-2xl lg:text-3xl 2xl:text-4xl 3xl:text-5xl">
+          LUMNOS<span className="tm">TM</span>
+        </h1>
       </nav>
 
       {/* Full-Screen Mobile Menu */}
@@ -100,7 +102,7 @@ export default function Navbar() {
               <Link
                 key={index}
                 href={v.link}
-                className={`block uppercase font-coolvetica font-normal text-7xl text-[#E2E2DA] transition-opacity duration-300 ${
+                className={`block uppercase font-display font-normal text-7xl text-[#E2E2DA] transition-opacity duration-300 ${
                   hoveredIndex !== null && hoveredIndex !== index ? 'opacity-50' : 'opacity-100'
                 }`}
                 onMouseEnter={() => setHoveredIndex(index)}

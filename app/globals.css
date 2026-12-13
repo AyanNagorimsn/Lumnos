@@ -35,6 +35,51 @@ body {
   scroll-behavior: smooth;
 }
 
+/* Display typeface (Montserrat): ExtraBold by default; a font-* weight class still overrides it */
+@layer base {
+  .font-display {
+    font-weight: 800;
+  }
+}
+
+/* Trademark mark for the LUMNOS logo: small, aligned to the top of the capitals.
+   Sizes in em, so it scales with whatever logo size it sits in. */
+.tm {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.28em;
+  letter-spacing: 0.04em;
+  line-height: 0;
+  vertical-align: 1.62em;
+  margin-left: 0.3em;
+}
+
+/* Hero title: yellow spotlight that follows the mouse + soft glow on hover */
+@property --glow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.glow-title {
+  color: transparent;
+  background-image:
+    radial-gradient(
+      circle calc(var(--glow) * 16vw) at var(--x, 50%) var(--y, 50%),
+      rgb(var(--primary)) 0%,
+      rgba(var(--primary), 0.85) 45%,
+      rgba(var(--primary), 0) 100%
+    ),
+    linear-gradient(rgb(var(--text)), rgb(var(--text)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: --glow 0.5s ease;
+}
+
+.glow-title:hover {
+  --glow: 1;
+}
+
 /* Scrollbar */
 /* width */
 .no-scrollbar::-webkit-scrollbar {

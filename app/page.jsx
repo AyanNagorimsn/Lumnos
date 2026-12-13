@@ -1,6 +1,7 @@
 import { ReactLenis } from "./components/react-lenis";
 
 import HeroShowcase from "./components/HeroShowcase";
+import GlowTitle from "./components/GlowTitle";
 import TextReveal from "./components/TextReveal";
 import Services from "./components/Services";
 import RecentWorks from "./components/RecentWorks";
@@ -13,12 +14,12 @@ export default function Home() {
         <HeroShowcase />
 
         <div className="flex flex-grow px-4 sm:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
-          <h1 className="relative leading-none select-none font-coolvetica lg:mt-0 mt-4 text-[21vw] lg:text-[18vw]">
+          <GlowTitle className="relative leading-none select-none font-display tracking-tight lg:mt-0 mt-4 text-[18vw] lg:text-[13.5vw] 2xl:text-[15vw]">
             LUMNOS
-            <span className="absolute left-[98%] top-[20%] font-sans text-[3.5vw] lg:text-[3vw] font-bold">TM</span>
-          </h1>
+            <span className="tm text-text">TM</span>
+          </GlowTitle>
 
-          <h2 className="lg:mb-[1.5%] text-end xl:text-4xl whitespace-nowrap lg:text-3xl text-2xl sm:text-3xl lg:w-[unset] w-full font-coolvetica flex flex-col gap-1 lg:gap-3">
+          <h2 className="lg:mb-[1.5%] text-end xl:text-4xl whitespace-nowrap lg:text-3xl text-2xl sm:text-3xl lg:w-[unset] w-full font-display flex flex-col gap-1 lg:gap-3">
             <span>
               Dream Big. We'll <br />{" "}
             </span>

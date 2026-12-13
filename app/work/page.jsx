@@ -40,11 +40,11 @@ export default function Work() {
 
     <section className="flex relative z-20 bg-black flex-col pt-10 lg:pt-0 pb-[10rem] md:pb-[11rem] xl:pb-[12rem] 2xl:mb-[pb-4rem] rounded-b-3xl lg:rounded-b-[40px]">
       <div className="flex flex-grow px-4 xs:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
-        <h1 className="relative leading-none select-none font-coolvetica lg:mt-10 text-[18vw]">
+        <h1 className="relative leading-none select-none font-display tracking-tight lg:mt-10 text-[18vw] lg:text-[14vw]">
           WORK
         </h1>
 
-        <h2 className="lg:mb-[1.5%] text-end xl:text-3xl whitespace-nowrap lg:text-2xl text-2xl lg:w-[unset] w-full font-coolvetica flex flex-col gap-1 lg:gap-3">
+        <h2 className="lg:mb-[1.5%] text-end xl:text-3xl lg:whitespace-nowrap lg:text-2xl text-lg sm:text-2xl lg:w-[unset] w-full font-display flex flex-col gap-1 lg:gap-3">
           <span>
             Explore how we’ve illuminated
             <br />
@@ -64,7 +64,7 @@ export default function Work() {
               onMouseEnter={() => setHoveredProject(project)}
               onMouseLeave={() => setHoveredProject(null)}
             >
-              <h3 className="text-left tracking-wider font-coolvetica text-[#E2E2DA] opacity-50 group-hover:opacity-100 cursor-pointer whitespace-nowrap text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl">
+              <h3 className="text-left tracking-wider font-display text-[#E2E2DA] opacity-50 group-hover:opacity-100 cursor-pointer whitespace-nowrap text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl">
                 {project.title}
               </h3>
               <img

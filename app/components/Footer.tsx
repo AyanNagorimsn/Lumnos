@@ -14,6 +14,8 @@ export default function Footer() {
 
   useEffect(() => {
     resizeText();
+    // Re-fit once the web font has loaded (its width differs from the fallback)
+    document.fonts?.ready.then(resizeText);
 
     window.addEventListener('resize', resizeText);
 
@@ -123,19 +125,19 @@ export default function Footer() {
             ))}
           </div>
         </div>
-        <h1 className="font-medium md:flex hidden opacity-75 font-coolvetica text-4xl md:text-3xl tracking-wider">
-          LUMNOS™
+        <h1 className="md:block hidden opacity-75 font-display text-4xl md:text-3xl">
+          LUMNOS<span className="tm">TM</span>
         </h1>
       </div>
 
       <div>
         <div
           style={{ height: `${containerHeight}px` }}
-          className="lg:-mt-10 xl:-mt-12 w-full relative overflow-x-hidden no-scrollbar"
+          className="mt-4 lg:mt-6 w-full relative overflow-x-hidden no-scrollbar"
           ref={containerRef}
         >
           <span
-            className="absolute select-none z-20 pointer-events-auto leading-none top-0 left-0 font-coolvetica whitespace-nowrap text-center uppercase overflow-hidden"
+            className="absolute select-none z-20 pointer-events-auto leading-none top-0 left-0 font-display whitespace-nowrap text-center uppercase overflow-hidden"
             ref={textRef}
           >
             LET’S TALK
@@ -144,7 +146,7 @@ export default function Footer() {
 
         <div className="flex justify-between opacity-75 text-sm xl:text-xl font-semibold border-t border-black/15 py-4">
           <button onClick={() => {}}>PRIVACY POLICY</button>
-          <span>COPYRIGHT &copy; ACO 2024</span>
+          <span>COPYRIGHT &copy; EPIC LEGION 2026</span>
           <div className="gap-2 items-center hidden md:flex">
             <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
               BACK TO TOP
