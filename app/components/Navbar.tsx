@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Fragment, useState, useEffect } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
 import { FaBehance, FaDiscord } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 
@@ -9,6 +9,19 @@ export default function Navbar() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hideNavbar, setHideNavbar] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+
+  // Publish the navbar's height as --nav-h so pinned content can sit just below it
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const update = () =>
+      document.documentElement.style.setProperty('--nav-h', `${nav.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const footer = document.querySelector('footer');
@@ -52,6 +65,7 @@ export default function Navbar() {
     <>
       {/* Navbar */}
       <nav
+        ref={navRef}
         className={`w-full navbar items-center py-3 lg:py-6 px-4 sm:px-8 mix-blend-difference flex flex-row justify-between fixed top-0 z-50 transition-transform duration-500 ${
           hideNavbar ? '-translate-y-full' : 'translate-y-0'
         }`}

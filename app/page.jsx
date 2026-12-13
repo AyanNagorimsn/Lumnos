@@ -16,7 +16,7 @@ export default function Home() {
         <div className="flex flex-grow px-4 sm:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
           <GlowTitle className="relative leading-none select-none font-display tracking-tight lg:mt-0 mt-4 text-[18vw] lg:text-[13.5vw] 2xl:text-[15vw]">
             LUMNOS
-            <span className="tm text-text">TM</span>
+            <span className="tm">TM</span>
           </GlowTitle>
 
           <h2 className="lg:mb-[1.5%] text-end xl:text-4xl whitespace-nowrap lg:text-3xl text-2xl sm:text-3xl lg:w-[unset] w-full font-display flex flex-col gap-1 lg:gap-3">

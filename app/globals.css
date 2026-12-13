@@ -42,6 +42,12 @@ body {
   }
 }
 
+/* Hero window: clips the 3D room to the card's notched shape */
+.hero-window-mask {
+  -webkit-mask: url("/images/heroCardMask.svg") center / 100% 100% no-repeat;
+  mask: url("/images/heroCardMask.svg") center / 100% 100% no-repeat;
+}
+
 /* Trademark mark for the LUMNOS logo: small, aligned to the top of the capitals.
    Sizes in em, so it scales with whatever logo size it sits in. */
 .tm {
@@ -54,30 +60,40 @@ body {
   margin-left: 0.3em;
 }
 
-/* Hero title: yellow spotlight that follows the mouse + soft glow on hover */
+/* Hero title: on hover the word dims a little and the cursor becomes a soft warm light
+   on the letters (same idea as the flashlight in the hero window). */
 @property --glow {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
 }
+@property --base {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: rgb(226 226 216);
+}
 
 .glow-title {
+  --base: rgb(226 226 216);
   color: transparent;
   background-image:
     radial-gradient(
-      circle calc(var(--glow) * 16vw) at var(--x, 50%) var(--y, 50%),
-      rgb(var(--primary)) 0%,
-      rgba(var(--primary), 0.85) 45%,
-      rgba(var(--primary), 0) 100%
+      circle calc(var(--glow) * 12vw) at var(--x, 50%) var(--y, 50%),
+      rgb(255 246 228) 0%,
+      rgb(255 246 228 / 0.6) 40%,
+      rgb(255 246 228 / 0) 100%
     ),
-    linear-gradient(rgb(var(--text)), rgb(var(--text)));
+    linear-gradient(var(--base), var(--base));
   -webkit-background-clip: text;
   background-clip: text;
-  transition: --glow 0.5s ease;
+  transition:
+    --glow 0.7s ease,
+    --base 0.7s ease;
 }
 
 .glow-title:hover {
   --glow: 1;
+  --base: rgb(150 150 142);
 }
 
 /* Scrollbar */

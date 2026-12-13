@@ -3,8 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import Image from 'next/image';
-import workImage1 from '@/public/images/nexus.webp';
-import workImage2 from '@/public/images/genretrade.webp';
+// Covers from shiningyu.com (the top of each design)
+import mindset2learn from '@/public/images/work/mindset2learn.webp';
+import joeMcdavid from '@/public/images/work/joe-mcdavid.webp';
+import marksModpacks from '@/public/images/work/epic-legion.webp';
+import mapalo from '@/public/images/work/mapalo.webp';
+import genretrade from '@/public/images/work/genretrade.webp';
 
 import { useInView } from 'framer-motion';
 
@@ -17,6 +21,8 @@ const RecentWorks = () => {
 
   useEffect(() => {
     resizeText();
+    // Re-fit once the web font has loaded (its width differs from the fallback)
+    document.fonts?.ready.then(resizeText);
 
     window.addEventListener('resize', resizeText);
 
@@ -54,27 +60,28 @@ const RecentWorks = () => {
     setContainerHeight(text.offsetHeight);
   };
 
+  // Newest work first. Under each card: the kind of project, and the year where there is one.
   const sections = [
     {
       id: 1,
       articles: [
         {
-          id: "genretrade",
-          title: "Genretrade",
+          id: "mindset2learn",
+          title: "Mindset2Learn",
           px: "px-14",
           py: "py-28",
           imgWidth: "w-64",
-          imgSrc: workImage2,
-          date: { month: "JUN", year: "2024" },
+          imgSrc: mindset2learn,
+          meta: { kind: "EDUCATION", year: "2026" },
         },
         {
-          id: "nexus",
-          title: "Nexus",
+          id: "joe-mcdavid",
+          title: "Joe McDavid",
           px: "px-20",
           py: "py-36",
           imgWidth: "w-96",
-          imgSrc: workImage1,
-          date: { month: "JUN", year: "2024" },
+          imgSrc: joeMcdavid,
+          meta: { kind: "EDITORIAL", year: "" },
         },
       ],
       containerClass: "flex justify-between mt-[40vh]",
@@ -83,13 +90,13 @@ const RecentWorks = () => {
       id: 2,
       articles: [
         {
-          id: "nexus-large",
-          title: "Nexus",
+          id: "marks-modpacks",
+          title: "Mark’s Modpacks",
           px: "px-24",
           py: "py-48",
-          imgSrc: workImage1,
+          imgSrc: marksModpacks,
           imgWidth: "w-[32rem]",
-          date: { month: "JUN", year: "2024" },
+          meta: { kind: "GAMING", year: "2023–2026" },
         },
       ],
       containerClass: "flex justify-between mt-[35vh] ml-[12vw]",
@@ -99,21 +106,21 @@ const RecentWorks = () => {
       articles: [
         {
           id: "sectionID",
-          title: "Genretrade",
+          title: "Mapalo",
           px: "px-20",
           py: "py-36",
           imgWidth: "w-96",
-          imgSrc: workImage2,
-          date: { month: "JUN", year: "2024" },
+          imgSrc: mapalo,
+          meta: { kind: "AI PRODUCT", year: "" },
         },
         {
-          id: "nexus",
-          title: "Nexus",
+          id: "genretrade",
+          title: "GenreTrade",
           px: "px-20",
           py: "py-28",
           imgWidth: "w-64",
-          imgSrc: workImage1,
-          date: { month: "JUN", year: "2024" },
+          imgSrc: genretrade,
+          meta: { kind: "FINTECH", year: "" },
         },
       ],
       containerClass: "flex justify-between mt-[35vh]",
@@ -124,7 +131,7 @@ const RecentWorks = () => {
     <section className="mx-4 xs:mx-8">
       <div
         style={{ height: `${containerHeight}px` }}
-        className="mt-32 sticky top-8 w-full mx-auto overflow-x-hidden no-scrollbar"
+        className="mt-32 sticky top-[calc(var(--nav-h,5rem)+0.75rem)] w-full mx-auto overflow-x-hidden no-scrollbar"
         ref={containerRef}
       >
         <span
@@ -154,8 +161,8 @@ const RecentWorks = () => {
                 </div>
 
                 <div className="flex font-semibold justify-between">
-                  <h2>{article.date.month}</h2>
-                  <h2>{article.date.year}</h2>
+                  <h2>{article.meta.kind}</h2>
+                  <h2>{article.meta.year}</h2>
                 </div>
               </article>
             ))}

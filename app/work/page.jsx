@@ -4,35 +4,17 @@ import { useState } from 'react';
 export default function Work() {
   const [hoveredProject, setHoveredProject] = useState(null);
 
+  // Same order as shiningyu.com, newest first. Covers are the top of each design.
   const projects = [
-    {
-      title: 'FELINE',
-      image: '/images/feline.webp'
-    },
-    {
-      title: 'NEXUS',
-      image: '/images/nexus.webp'
-    },
-    {
-      title: 'ACURA',
-      image: '/images/acura.webp'
-    },
-    {
-      title: 'INDESIGN',
-      image: '/images/indesign.webp'
-    },
-    {
-      title: 'JOSHUA EDWARDS',
-      image: '/images/joshuaedwards.webp'
-    },
-    {
-      title: 'DOGADVISOR',
-      image: '/images/dogadvisor.webp'
-    },
-    {
-      title: 'GENRETRADE',
-      image: '/images/genretrade.webp'
-    }
+    { title: 'MINDSET2LEARN', image: '/images/work/mindset2learn.webp' },
+    { title: 'JOE MCDAVID', image: '/images/work/joe-mcdavid.webp' },
+    { title: 'MARK’S MODPACKS', image: '/images/work/epic-legion.webp' },
+    { title: 'MAPALO', image: '/images/work/mapalo.webp' },
+    { title: 'GENRETRADE', image: '/images/work/genretrade.webp' },
+    { title: 'INDESIGN', image: '/images/work/indesign.webp' },
+    { title: 'ACURA', image: '/images/work/acura.webp' },
+    { title: 'JOSHUA EDWARDS', image: '/images/work/joshua-edwards.webp' },
+    { title: 'COLLISEAM', image: '/images/work/colliseam.webp' },
   ];
 
   return (
@@ -70,7 +52,7 @@ export default function Work() {
               <img
                 src={project.image}
                 alt={project.title}
-                className={`absolute ml-[10vw] lg:ml-[15vw] top-1/2 transform -translate-y-1/2 scale-[0.4] transition-opacity duration-500 border border-[#E2E2DA] border-opacity-15 hidden md:block ${
+                className={`absolute ml-[10vw] lg:ml-[15vw] top-1/2 -translate-y-1/2 w-[min(32rem,40vw)] h-auto transition-opacity duration-500 border border-[#E2E2DA] border-opacity-15 hidden md:block ${
                   hoveredProject?.title === project.title ? 'opacity-100' : 'opacity-0'
                 }`}
               />

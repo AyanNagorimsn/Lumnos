@@ -3,119 +3,11 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Float, Lightformer } from "@react-three/drei";
+import { Float } from "@react-three/drei";
 import { useInView } from "react-intersection-observer";
+import { SHAPES, Studio, grainTexture, goldMaterialProps } from "./three/gold";
 
 
-/* ---------------------------------------------------------------------------
- * Geometry: each shape is modelled in code, the same way you'd build it
- * in Blender (lathe / extrude + bevel), so it's a real 3D mesh.
- * ------------------------------------------------------------------------- */
-
-// Coin with concentric grooves on both faces (the hero shape)
-function coinGeometry() {
-  const top = 0.2; // half thickness
-  const depth = 0.055; // groove depth
-  const grooves = [
-    [0.1, 0.17],
-    [0.3, 0.38],
-    [0.51, 0.59],
-    [0.72, 0.8],
-  ];
-  const slope = 0.012; // tiny slanted wall = soft bevel on the groove edges
-
-  // Top face profile, centre -> outside
-  const face = [[0, top]];
-  for (const [a, b] of grooves) {
-    face.push([a, top], [a + slope, top - depth], [b - slope, top - depth], [b, top]);
-  }
-  face.push([0.9, top]);
-
-  // Rounded outer rim, bottom -> top
-  const rim = [];
-  const r = 0.1;
-  for (let i = 0; i <= 10; i++) {
-    const t = -Math.PI / 2 + (i / 10) * Math.PI;
-    rim.push([0.9 + Math.cos(t) * r, Math.sin(t) * (top - 0.0)]);
-  }
-
-  const bottom = face.map(([x, y]) => [x, -y]); // mirror for the back face
-  const profile = [...bottom, ...rim, ...[...face].reverse()];
-  const geo = new THREE.LatheGeometry(
-    profile.map(([x, y]) => new THREE.Vector2(x, y)),
-    160
-  );
-  geo.rotateX(Math.PI / 2); // face the camera
-  return geo;
-}
-
-// 10-point star, extruded with a bevel (the Services shape)
-function starGeometry() {
-  const points = 10;
-  const outer = 1;
-  const inner = 0.64;
-  const shape = new THREE.Shape();
-  for (let i = 0; i < points * 2; i++) {
-    const rad = i % 2 === 0 ? outer : inner;
-    const a = (i / (points * 2)) * Math.PI * 2 + Math.PI / 2;
-    const x = Math.cos(a) * rad;
-    const y = Math.sin(a) * rad;
-    i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y);
-  }
-  shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.32,
-    bevelEnabled: true,
-    bevelThickness: 0.05,
-    bevelSize: 0.035,
-    bevelSegments: 5,
-    curveSegments: 1,
-  });
-  geo.center();
-  return geo;
-}
-
-// Double cone / diamond (the Closing shape)
-function diamondGeometry() {
-  const profile = [
-    [0, -1.25],
-    [0.86, -0.03],
-    [0.88, 0],
-    [0.86, 0.03],
-    [0, 1.25],
-  ];
-  return new THREE.LatheGeometry(
-    profile.map(([x, y]) => new THREE.Vector2(x, y)),
-    128
-  );
-}
-
-const SHAPES = {
-  coin: { make: coinGeometry, tilt: [0.35, 0, -0.35], scale: 1.05 },
-  star: { make: starGeometry, tilt: [-0.3, 0, 0.15], scale: 1 },
-  diamond: { make: diamondGeometry, tilt: [0.12, 0, 0.18], scale: 0.95 },
-};
-
-// Subtle grain for the surface finish (like the worn texture in the original renders)
-function grainTexture() {
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "rgb(90,90,90)";
-  ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 2600; i++) {
-    const v = 70 + Math.random() * 60;
-    ctx.fillStyle = `rgba(${v},${v},${v},0.25)`;
-    ctx.beginPath();
-    ctx.arc(Math.random() * size, Math.random() * size, 0.5 + Math.random() * 2.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 2);
-  return tex;
-}
 
 function SpinningShape({ type, speed, drag }) {
   const group = useRef();
@@ -152,15 +44,7 @@ function SpinningShape({ type, speed, drag }) {
         <group ref={group}>
           <mesh geometry={geometry}>
             {/* Polished gold in the brand yellow, with a faint worn grain */}
-            <meshPhysicalMaterial
-              color="#E5B026" // exact brand yellow, same as the headings
-              metalness={1}
-              roughness={0.26}
-              roughnessMap={grain}
-              clearcoat={0.5}
-              clearcoatRoughness={0.12}
-              envMapIntensity={1.1}
-            />
+            <meshPhysicalMaterial {...goldMaterialProps} roughnessMap={grain} envMapIntensity={1.1} />
           </mesh>
         </group>
       </group>
@@ -168,48 +52,6 @@ function SpinningShape({ type, speed, drag }) {
   );
 }
 
-// Studio "dome": neutral white light from above fading to dark below.
-// Neutral on purpose: the gold colour comes from the metal, not the lights.
-// This gradient is what gives every surface its light-to-dark shading.
-function domeTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 8;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, "#ffffff"); // overhead: bright
-  g.addColorStop(0.3, "#d2d2d2");
-  g.addColorStop(0.5, "#a6a6a6"); // horizon: mid grey (what a face pointing at you reflects)
-  g.addColorStop(0.62, "#6a6a6a");
-  g.addColorStop(0.75, "#444444");
-  g.addColorStop(1, "#555555"); // floor: faint bounce so undersides never vanish
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 8, 256);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-/* Studio lighting, set up like a Blender product shot:
- * a dark gradient dome + a few angled soft boxes for crisp highlights. */
-function Studio() {
-  const dome = useMemo(domeTexture, []);
-  return (
-    <Environment resolution={256}>
-      <mesh scale={30}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshBasicMaterial map={dome} side={THREE.BackSide} toneMapped={false} />
-      </mesh>
-      {/* Key light: white soft box, top-left front — the main bright highlight */}
-      <Lightformer form="rect" color="#ffffff" intensity={3} position={[-3, 3, 4]} scale={[3, 1.6, 1]} target={[0, 0, 0]} />
-      {/* Small glint, top-right */}
-      <Lightformer form="circle" color="#ffffff" intensity={2.5} position={[3, 2.5, 4]} scale={0.6} target={[0, 0, 0]} />
-      {/* Rim lights from the sides/back for bright edges */}
-      <Lightformer form="rect" color="#fff4dc" intensity={4} position={[5, 0, 0]} scale={[1, 6, 1]} target={[0, 0, 0]} />
-      <Lightformer form="rect" color="#fff4dc" intensity={3} position={[-5, -1, -2]} scale={[1, 5, 1]} target={[0, 0, 0]} />
-    </Environment>
-  );
-}
 
 /**
  * A self-rotating 3D shape in the Lumnos palette.
