@@ -9,23 +9,23 @@ import Closing from "./components/Closing";
 export default function Home() {
   return (
     <ReactLenis root>
-      <header className="h-screen flex flex-col">
+      <header className="min-h-[100svh] flex flex-col">
         <HeroShowcase />
 
-        <div className="flex flex-grow px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
-          <h1 className="relative leading-none select-none font-coolvetica lg:mt-0 mt-4 text-[18vw]">
+        <div className="flex flex-grow px-4 sm:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
+          <h1 className="relative leading-none select-none font-coolvetica lg:mt-0 mt-4 text-[21vw] lg:text-[18vw]">
             LUMNOS
-            <span className="absolute left-[98%] top-[20%] font-sans text-[3vw] font-bold">TM</span>
+            <span className="absolute left-[98%] top-[20%] font-sans text-[3.5vw] lg:text-[3vw] font-bold">TM</span>
           </h1>
 
-          <h2 className="lg:mb-[1.5%] text-end xl:text-4xl whitespace-nowrap lg:text-3xl text-3xl lg:w-[unset] w-full font-coolvetica flex flex-col gap-1 lg:gap-3">
+          <h2 className="lg:mb-[1.5%] text-end xl:text-4xl whitespace-nowrap lg:text-3xl text-2xl sm:text-3xl lg:w-[unset] w-full font-coolvetica flex flex-col gap-1 lg:gap-3">
             <span>
               Dream Big. We'll <br />{" "}
             </span>
             <i className="text-primary font-thin tracking-tight">Design it.</i>
           </h2>
 
-          <p className="lg:hidden flex items-center text-lg text-white font-semibold flex-grow ">
+          <p className="lg:hidden flex items-center py-6 text-base sm:text-lg md:text-xl text-white font-semibold flex-grow max-w-2xl">
             At Lumnos, we craft creative, modern, and impactful design solutions that elevate your
             brand and transform your vision into reality.
           </p>

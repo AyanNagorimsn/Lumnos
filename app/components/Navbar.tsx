@@ -52,7 +52,7 @@ export default function Navbar() {
     <>
       {/* Navbar */}
       <nav
-        className={`w-full navbar items-center py-2 lg:py-6 px-8 mix-blend-difference flex flex-row justify-between fixed top-0 z-50 transition-transform duration-500 ${
+        className={`w-full navbar items-center py-3 lg:py-6 px-4 sm:px-8 mix-blend-difference flex flex-row justify-between fixed top-0 z-50 transition-transform duration-500 ${
           hideNavbar ? '-translate-y-full' : 'translate-y-0'
         }`}
       >

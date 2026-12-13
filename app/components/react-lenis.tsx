@@ -1,2 +1,2 @@
 "use client";
-export * from "@studio-freight/react-lenis";
+export * from "lenis/react";
