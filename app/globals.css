@@ -9,12 +9,12 @@ body {
 :root {
   /* Currently used colors */
   --black: 21 21 21;
-  --white: 255 255 255;
-  --footerBg: 226, 226, 218;
+  --white: 243 241 234;
+  --footerBg: 243, 241, 234;
 
   --primary: 229, 176, 38;
 
-  --text: 226, 226, 216;
+  --text: 243, 241, 234;
 
   /* IGNORE THESE */
   --primaryHover: 52 111 229;
@@ -70,11 +70,11 @@ body {
 @property --base {
   syntax: "<color>";
   inherits: false;
-  initial-value: rgb(226 226 216);
+  initial-value: rgb(243 241 234);
 }
 
 .glow-title {
-  --base: rgb(226 226 216);
+  --base: rgb(243 241 234);
   color: transparent;
   background-image:
     radial-gradient(

@@ -130,7 +130,7 @@ export function swatchTexture() {
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#f2efe8";
   ctx.fillRect(0, 0, w, h);
-  [GOLD, "#E2E2DA", "#333333", "#151515"].forEach((col, i) => {
+  [GOLD, "#F3F1EA", "#333333", "#151515"].forEach((col, i) => {
     ctx.fillStyle = col;
     ctx.fillRect(10, 10 + i * 85, w - 20, 75);
   });

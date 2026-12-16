@@ -46,13 +46,13 @@ export default function Work() {
               onMouseEnter={() => setHoveredProject(project)}
               onMouseLeave={() => setHoveredProject(null)}
             >
-              <h3 className="text-left tracking-wider font-display text-[#E2E2DA] opacity-50 group-hover:opacity-100 cursor-pointer whitespace-nowrap text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl">
+              <h3 className="text-left tracking-wider font-display text-[#F3F1EA] opacity-50 group-hover:opacity-100 cursor-pointer whitespace-nowrap text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl">
                 {project.title}
               </h3>
               <img
                 src={project.image}
                 alt={project.title}
-                className={`absolute ml-[10vw] lg:ml-[15vw] top-1/2 -translate-y-1/2 w-[min(32rem,40vw)] h-auto transition-opacity duration-500 border border-[#E2E2DA] border-opacity-15 hidden md:block ${
+                className={`absolute ml-[10vw] lg:ml-[15vw] top-1/2 -translate-y-1/2 w-[min(32rem,40vw)] h-auto transition-opacity duration-500 border border-[#F3F1EA] border-opacity-15 hidden md:block ${
                   hoveredProject?.title === project.title ? 'opacity-100' : 'opacity-0'
                 }`}
               />

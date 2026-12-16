@@ -116,7 +116,7 @@ export default function Navbar() {
               <Link
                 key={index}
                 href={v.link}
-                className={`block uppercase font-display font-normal text-7xl text-[#E2E2DA] transition-opacity duration-300 ${
+                className={`block uppercase font-display font-normal text-7xl text-[#F3F1EA] transition-opacity duration-300 ${
                   hoveredIndex !== null && hoveredIndex !== index ? 'opacity-50' : 'opacity-100'
                 }`}
                 onMouseEnter={() => setHoveredIndex(index)}

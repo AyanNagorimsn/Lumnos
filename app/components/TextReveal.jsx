@@ -53,7 +53,7 @@ const Word = ({ children, progress, range }) => {
   return (
     <motion.span
       style={
-        range ? { opacity: opacity, color: "rgb(226, 226, 216)", zIndex: 2 } : { opacity: ".2" }
+        range ? { opacity: opacity, color: "rgb(243, 241, 234)", zIndex: 2 } : { opacity: ".2" }
       }
       className="mr-3 mt-2"
     >

@@ -181,7 +181,7 @@ const RecentWorks = () => {
             {section.articles.map((article) => (
               <article key={article.id} className={`w-fit ${article.id === 'acura' ? "mt-[35vh]" : ""}`}>
                 <div
-                  className={`relative bg-[#e2e2da] ${article.px} ${article.py}`}
+                  className={`relative bg-[#F3F1EA] ${article.px} ${article.py}`}
                 >
                   <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
                     {article.title}

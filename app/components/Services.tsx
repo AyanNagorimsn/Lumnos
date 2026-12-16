@@ -35,7 +35,7 @@ export default function ServicesSection() {
         CRAFTING BOLD DIGITAL EXPERIENCES
       </h2>
 
-      <p className="text-[#E2E2DA] text-xl md:text-2xl lg:text-3xl xl:text-4xl text-right my-24 md:my-40 sm:max-w-[70%] lg:max-w-[55%] ml-auto font-semibold">
+      <p className="text-[#F3F1EA] text-xl md:text-2xl lg:text-3xl xl:text-4xl text-right my-24 md:my-40 sm:max-w-[70%] lg:max-w-[55%] ml-auto font-semibold">
         From concept to creation, we deliver
         innovative design solutions tailored to elevate
         your brand and engage your audience.
@@ -54,10 +54,10 @@ export default function ServicesSection() {
                 {service.id}
               </div>
               <div>
-                <h3 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl xl:whitespace-nowrap font-medium mb-4 md:mb-6 lg:mb-8 text-[#E2E2DA]">
+                <h3 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl xl:whitespace-nowrap font-medium mb-4 md:mb-6 lg:mb-8 text-[#F3F1EA]">
                   {service.title}
                 </h3>
-                <p className="font-medium max-w-full lg:max-w-[82%] text-lg md:text-xl lg:text-2xl xl:text-3xl mb-4 md:mb-6 lg:mb-8 text-[#E2E2DABB]">
+                <p className="font-medium max-w-full lg:max-w-[82%] text-lg md:text-xl lg:text-2xl xl:text-3xl mb-4 md:mb-6 lg:mb-8 text-[#F3F1EABB]">
                   {service.description}
                 </p>
               </div>

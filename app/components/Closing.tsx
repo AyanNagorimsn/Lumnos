@@ -24,7 +24,7 @@ const Closing = () => {
       <div className="flex mx-auto w-full lg:max-w-[80%] mt-0 lg:mt-20">
         <div className="hidden lg:block lg:w-1/2"></div>
         <div className="w-full lg:w-1/2">
-          <p className="text-[#E2E2DABB]  text-xl md:text-2xl lg:text-32xl xl:text-4xl mt-16">
+          <p className="text-[#F3F1EABB]  text-xl md:text-2xl lg:text-32xl xl:text-4xl mt-16">
             Our team of visionary designers and strategists works collaboratively to transform ideas
             into engaging digital realities. We value creativity, functionality, and innovation in
             every project we undertake.
