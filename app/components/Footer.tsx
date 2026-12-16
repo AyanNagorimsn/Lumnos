@@ -112,7 +112,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mt-10 lg:mt-[22vh] flex flex-row justify-between gap-2">
+      {/* nudged down so it sits as far above LET'S TALK as LET'S TALK sits above the line */}
+      <div className="mt-10 lg:mt-[22vh] lg:translate-y-8 flex flex-row justify-between gap-2">
         <div className="w-full space-x-10 z-30">
           <div className="flex justify-between md:justify-normal gap-4 md:gap-12 z-30">
             {pages.map((v, index) => (
