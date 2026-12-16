@@ -13,7 +13,7 @@ import { RoundedBox, useTexture } from "@react-three/drei";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { brilliantGeometry, cutCoinGeometry, cutStarGeometry } from "../three/gold";
 import { edgeTubes } from "../three/finishes";
-import { WALL_Z, FLOOR_Y, LAMP_ANGLE, useBeamGold } from "./lighting";
+import { WALL_Z, FLOOR_Y, LAMP_ANGLE, updateFixtureShadow, useBeamGold } from "./lighting";
 import { plasterTexture, posterTexture, stickyTexture, swatchTexture } from "./textures";
 import { asset } from "@/app/lib/asset";
 
@@ -298,6 +298,7 @@ function DeskLamp({ position }) {
   // faint bounce off the desk onto the wall. Nothing lights up above or behind the shade.
   const { switches, reducedMotion } = useStudio();
   const level = useRef(1);
+  const shadowMemo = useRef({ last: -1, n: 0 });
   const [x, y, z] = position;
   const p0 = [x, y + 0.03, z];
   const p1 = [x + 0.05, y + 0.38, z + 0.08];
@@ -329,6 +330,7 @@ function DeskLamp({ position }) {
     // Filament warm-up: quick on, a touch slower off
     const v = (level.current = reducedMotion ? on : THREE.MathUtils.damp(level.current, on, on ? 9 : 6, Math.min(delta, 0.05)));
     if (spot.current) spot.current.intensity = 6.5 * v;
+    updateFixtureShadow(spot.current, v, shadowMemo.current);
     if (bounce.current) bounce.current.intensity = 0.035 * v;
     if (bulb.current) bulb.current.emissiveIntensity = 8 * v;
     if (inner.current) inner.current.emissiveIntensity = 0.9 * v;
@@ -1424,6 +1426,7 @@ export function ArcLamp({ base = [-3.72, F, W + 0.5], reach = 0.55 }) {
     target.updateMatrixWorld();
   }, [target, shadePos]);
   const level = useRef(0);
+  const shadowMemo = useRef({ last: -1, n: 0 });
   const spot = useRef();
   const bounce = useRef();
   const bulb = useRef();
@@ -1433,6 +1436,7 @@ export function ArcLamp({ base = [-3.72, F, W + 0.5], reach = 0.55 }) {
     const on = switches.current.floor ? 1 : 0;
     const v = (level.current = reducedMotion ? on : THREE.MathUtils.damp(level.current, on, on ? 9 : 6, Math.min(delta, 0.05)));
     if (spot.current) spot.current.intensity = 6 * v;
+    updateFixtureShadow(spot.current, v, shadowMemo.current);
     if (bounce.current) bounce.current.intensity = 0.08 * v;
     if (bulb.current) bulb.current.emissiveIntensity = 8 * v;
     if (inner.current) inner.current.emissiveIntensity = 0.8 * v;

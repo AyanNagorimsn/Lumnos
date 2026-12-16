@@ -34,6 +34,19 @@ export function useLightState() {
 
 export const LAMP_ANGLE = 0.58; // the desk lamp's beam: just its shade's mouth
 
+/* Shadows for lights that don't move. Re-rendering a shadow map costs a whole extra pass over the
+   scene, every frame, for every light, even a light that's off. A fixture's shadows only change
+   when it's switched on or off (or the star turns a little), so: redraw while it fades, now and
+   then while it's on, never while it's off. `memo` is a per-light { last, n }. */
+export function updateFixtureShadow(lightObj, level, memo) {
+  if (!lightObj) return;
+  const sh = lightObj.shadow;
+  sh.autoUpdate = false;
+  const fading = Math.abs(level - memo.last) > 0.001;
+  memo.last = level;
+  if (level > 0.01 && (fading || ++memo.n % 30 === 0)) sh.needsUpdate = true;
+}
+
 /* What's switched on. Clicks flip `lamp` / `floor` / `room`; fixtures fade their level towards it. */
 export function useSwitches() {
   return useRef({ lamp: true, floor: false, room: false });
@@ -142,6 +155,8 @@ export function LightRig({ pointer, light, reducedMotion, layout, intensity = 12
       targetObj.position.copy(a);
       targetObj.updateMatrixWorld();
       spot.current.intensity = intensity * L.power;
+      // the torch moves, so it redraws its shadow every frame, but not while it's out
+      spot.current.shadow.autoUpdate = L.power > 0.01;
     }
   });
 
@@ -170,6 +185,7 @@ export function RoomLights({ light, switches }) {
   const key = useRef();
   const fill = useRef();
   const hemi = useRef();
+  const keyShadow = useRef({ last: -1, n: 0 });
   const target = useMemo(() => new THREE.Object3D(), []);
   const { scene } = useThree();
   useEffect(() => {
@@ -183,6 +199,7 @@ export function RoomLights({ light, switches }) {
     L.room = THREE.MathUtils.damp(L.room, switches.current.room ? 1 : 0, 5, Math.min(delta, 0.05));
     const r = L.room;
     if (key.current) key.current.intensity = 16 * r;
+    updateFixtureShadow(key.current, r, keyShadow.current);
     if (fill.current) fill.current.intensity = 0.55 * r;
     if (hemi.current) hemi.current.intensity = 0.5 * r;
   });
@@ -198,7 +215,7 @@ export function RoomLights({ light, switches }) {
         decay={2}
         intensity={0}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-camera-near={0.3}

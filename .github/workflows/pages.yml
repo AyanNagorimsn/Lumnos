@@ -30,10 +30,10 @@ jobs:
         run: npm run build
         env:
           GITHUB_PAGES: 'true'
-      - run: touch .next-pages/.nojekyll # let Pages serve the _next folder
+      - run: touch out/.nojekyll # let Pages serve the _next folder
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .next-pages
+          path: out
 
   deploy:
     needs: build

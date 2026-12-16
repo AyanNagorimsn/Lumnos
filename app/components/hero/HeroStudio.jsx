@@ -117,14 +117,15 @@ function WindowWall({ layout, frame, env }) {
  * through, so the canvas never gets the events: hit-test the clickable objects from the page's
  * own pointer events instead.
  * ---------------------------------------------------------------------------------------- */
-function Clickables({ pointer, targets }) {
+function Clickables({ pointer, targets, active }) {
   const { camera } = useThree();
   const ray = useMemo(() => new THREE.Raycaster(), []);
   const ndc = useMemo(() => new THREE.Vector2(), []);
   useEffect(() => {
     const hit = () => {
       const p = pointer.current;
-      if (!p.active || !p.inside) return null;
+      // (hidden on other pages: the room mustn't react to clicks there)
+      if (!active.current || !p.active || !p.inside) return null;
       ndc.set(p.x, p.y);
       ray.setFromCamera(ndc, camera);
       const objects = [...targets.current.keys()];
@@ -146,11 +147,11 @@ function Clickables({ pointer, targets }) {
       window.removeEventListener("click", onClick);
       if (hovering) cursor.hot = false;
     };
-  }, [camera, pointer, targets, ray, ndc]);
+  }, [camera, pointer, targets, ray, ndc, active]);
   return null;
 }
 
-function Scene({ pointer, reducedMotion, frame }) {
+function Scene({ pointer, reducedMotion, frame, active }) {
   const { size } = useThree();
   const aspect = size.width / Math.max(size.height, 1);
   const layout = useMemo(() => layoutFor(aspect), [aspect >= 2.4, aspect >= 1.15]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -174,7 +175,7 @@ function Scene({ pointer, reducedMotion, frame }) {
 
       <LightRig pointer={pointer} light={light} reducedMotion={reducedMotion} layout={layout} intensity={layout.spot} />
       <RoomLights light={light} switches={switches} />
-      <Clickables pointer={pointer} targets={targets} />
+      <Clickables pointer={pointer} targets={targets} active={active} />
       <SoftShadows size={30} samples={10} focus={0} />
 
       <WindowWall layout={layout} frame={frame} env={env} />
@@ -205,7 +206,10 @@ function Scene({ pointer, reducedMotion, frame }) {
   );
 }
 
-export default function HeroStudio({ frame = "card" }) {
+export default function HeroStudio({ frame = "card", active = true }) {
+  // `active` is false while the studio is kept (hidden) on another page: paused, ignores input
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const { ref: inViewRef, inView } = useInView({ rootMargin: "100px" });
   const [dpr, setDpr] = useState(1.5);
   const box = useRef(null);
@@ -257,10 +261,10 @@ export default function HeroStudio({ frame = "card" }) {
         dpr={dpr}
         camera={{ near: 0.1, far: 40 }}
         gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
-        frameloop={inView ? "always" : "never"}
+        frameloop={inView && active ? "always" : "never"}
       >
         <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} />
-        <Scene pointer={pointer} reducedMotion={reducedMotion} frame={frame} />
+        <Scene pointer={pointer} reducedMotion={reducedMotion} frame={frame} active={activeRef} />
       </Canvas>
     </div>
   );

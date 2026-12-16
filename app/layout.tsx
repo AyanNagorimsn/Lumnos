@@ -7,6 +7,7 @@ import './globals.css';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Cursor from './components/Cursor';
+import StudioHost from './components/hero/StudioHost';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -16,7 +17,7 @@ const inter = Inter({
 // Display typeface for titles
 const montserrat = Montserrat({
   subsets: ['latin'],
-  weight: ['700', '800', '900'],
+  weight: ['500', '600', '700', '800', '900'],
   variable: '--font-display'
 });
 
@@ -44,6 +45,8 @@ export default function RootLayout({
         {children}
 
         <Footer />
+        {/* the hero's 3D room, built once and kept across page changes */}
+        <StudioHost />
         <Cursor />
       </body>
     </html>

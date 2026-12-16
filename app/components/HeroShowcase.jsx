@@ -1,12 +1,12 @@
 "use client";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
 import cardFrame from "@/public/images/heroCardFrame.svg";
 
-// The 3D studio loads in the browser only, after first paint
-const HeroStudio = dynamic(() => import("./hero/HeroStudio"), { ssr: false });
+// The 3D studio itself lives in the root layout (StudioHost) so it's built once per visit;
+// here we only mark where it appears.
+import { StudioSlot } from "./hero/StudioHost";
 
 function useIsDesktop() {
   const [isDesktop, setIsDesktop] = useState(null);
@@ -47,14 +47,15 @@ const HeroShowcase = () => {
       {/* Desktop: the room seen through the notched card; border + text drawn on top */}
       <div className="hidden lg:block relative w-full aspect-[1845/476]">
         <div className="hero-window-mask absolute inset-0 bg-[#0b0a09]">
-          {isDesktop && <HeroStudio frame="card" />}
+          {isDesktop && <StudioSlot frame="card" className="absolute inset-0" />}
         </div>
-        <Image className="absolute inset-0 w-full h-full" src={cardFrame} alt="" priority />
+        {/* above the studio, which is laid over this card from the layout */}
+        <Image className="absolute inset-0 z-[2] w-full h-full" src={cardFrame} alt="" priority />
       </div>
 
       {/* Phones & tablets: the room in a rounded card */}
       <div className="lg:hidden relative w-full aspect-[361/460] sm:aspect-[16/10] max-h-[52svh] sm:max-h-[60svh] rounded-2xl bg-[#0b0a09] overflow-hidden">
-        {isDesktop === false && <HeroStudio frame="rounded" />}
+        {isDesktop === false && <StudioSlot frame="rounded" className="absolute inset-0" />}
       </div>
     </div>
   );
