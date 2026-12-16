@@ -31,7 +31,7 @@ function WorkVideo({ src, poster, className, title }: { src: string; poster: Sta
       ref={ref}
       src={src}
       poster={poster.src}
-      className={`${className} aspect-[4/3] object-cover`}
+      className={`${className} aspect-[4/3] object-cover ring-1 ring-black/15`}
       muted
       loop
       playsInline
@@ -197,7 +197,7 @@ const RecentWorks = () => {
                   ) : (
                     <Image
                       src={article.imgSrc}
-                      className={article.imgWidth}
+                      className={`${article.imgWidth} ring-1 ring-black/15`}
                       alt={article.title}
                     />
                   )}

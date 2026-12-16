@@ -11,9 +11,11 @@ const EMAIL = 'hello@lumnos.com';
 /*
  * The footer is revealed rather than scrolled in: it holds still at the bottom of the screen
  * while the page's black last section slides up off it, so it seems to be lying underneath
- * the whole time. Done with one transform written in the scroll handler (no fixed layer, no
- * per-frame work when it's off screen). If the footer is taller than the screen (phones), it
- * just scrolls in normally.
+ * the whole time. Pure CSS once set up: the footer is fixed to the bottom of the screen, and
+ * its slot in the page (same height, clip-path) is the only window it shows through. The
+ * browser moves that window with the scroll itself, so the two never drift apart by a frame.
+ * Script only runs on resize. If the footer is taller than the screen (phones), it scrolls in
+ * normally instead.
  */
 function useReveal() {
   const wrap = useRef<HTMLDivElement | null>(null);
@@ -23,34 +25,23 @@ function useReveal() {
     const w = wrap.current;
     const el = inner.current;
     if (!w || !el) return;
-    let h = 0;
-    let vh = window.innerHeight;
-    let last = NaN;
 
-    const update = () => {
-      const t = w.getBoundingClientRect().top;
-      // how far the footer still has to travel before it's fully in place at the page's end
-      const left = t - (vh - h);
-      const y = h > vh * 0.95 || left < 1 ? 0 : -Math.round(Math.min(left, h));
-      if (y === last) return;
-      last = y;
-      el.style.transform = y ? `translate3d(0, ${y.toFixed(1)}px, 0)` : '';
-    };
     const measure = () => {
-      h = el.offsetHeight;
-      vh = window.innerHeight;
-      last = NaN;
-      update();
+      const h = el.offsetHeight;
+      const pin = h <= window.innerHeight * 0.95;
+      w.style.height = pin ? `${h}px` : '';
+      w.style.clipPath = pin ? 'inset(0)' : '';
+      el.style.position = pin ? 'fixed' : '';
+      el.style.left = pin ? '0' : '';
+      el.style.bottom = pin ? '0' : '';
     };
 
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', measure);
     measure();
     return () => {
       ro.disconnect();
-      window.removeEventListener('scroll', update);
       window.removeEventListener('resize', measure);
     };
   }, []);
@@ -70,8 +61,8 @@ export default function Footer() {
   ];
 
   return (
-    // tucked 3rem under the last section's rounded corners; the wrapper clips the footer while it waits
-    <div ref={wrap} className="relative -mt-12 overflow-hidden">
+    // tucked 3rem under the last section's rounded corners; the footer shows only through this slot
+    <div ref={wrap} data-reveal className="relative -mt-12">
     <footer ref={inner} className="w-full font-sans text-black px-4 lg:px-8 py-8 pt-20 bg-footerBg pb-0 overflow-clip">
       <div className="w-full flex flex-col lg:flex-row justify-between">
         <h1 className="text-4xl lg:4xl xl:5xl 2xl:text-6xl font-bold">

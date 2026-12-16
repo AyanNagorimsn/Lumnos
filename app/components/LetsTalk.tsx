@@ -334,7 +334,8 @@ export default function LetsTalk({ href, label }: { href: string; label: string 
       },
       { threshold: 0 }
     );
-    io.observe(box);
+    // a revealed footer is pinned to the screen, so watch its slot in the page instead
+    io.observe(box.closest('[data-reveal]') ?? box);
 
     return () => {
       cancelAnimationFrame(raf);

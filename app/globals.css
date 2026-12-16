@@ -131,3 +131,7 @@ input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+/* no rubber-band bounce at the page edges: the black behind the page would peek out below the footer */
+html {
+  overscroll-behavior-y: none;
+}
