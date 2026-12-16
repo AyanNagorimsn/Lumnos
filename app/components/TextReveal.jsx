@@ -3,8 +3,8 @@
 /*
  * The statement under the hero.
  *
- * Mouse / trackpad: the words sit almost invisible on the black. Move into the section and the gold
- * cursor grows to the size of an apple; inside it the words appear, off-white on gold, like a light
+ * Mouse / trackpad: the words sit almost invisible on the black. Move onto the words and the gold
+ * cursor grows to the size of an apple (anywhere else in the section it stays the small dot); inside it the words appear, off-white on gold, like a light
  * passed over them. The disc is drawn here (a gold copy of the text, clipped to a circle at the
  * cursor), using the shared cursor position and size so it lines up with the cursor exactly.
  *
@@ -33,6 +33,7 @@ export default function TextReveal({ message }) {
 function CursorReveal({ message }) {
   const sectionRef = useRef(null);
   const lensRef = useRef(null);
+  const baseRef = useRef(null);
   const words = toWords(message);
 
   useEffect(() => {
@@ -43,11 +44,34 @@ function CursorReveal({ message }) {
     let inside = false;
     let drawn = 0; // radius of the disc as last drawn
 
+    // Is the cursor on the text? Each line of words counts as one band (so the gaps between words
+    // don't flicker), with a little slack around it.
+    const PAD_X = 14;
+    const PAD_Y = 6;
+    const onText = (x, y) => {
+      const spans = baseRef.current?.children ?? [];
+      const lines = new Map();
+      for (const el of spans) {
+        if (!el.textContent.trim()) continue; // the leading spacer words
+        const b = el.getBoundingClientRect();
+        const key = Math.round(b.top);
+        const l = lines.get(key);
+        if (l) {
+          l.left = Math.min(l.left, b.left);
+          l.right = Math.max(l.right, b.right);
+        } else lines.set(key, { left: b.left, right: b.right, top: b.top, bottom: b.bottom });
+      }
+      for (const l of lines.values())
+        if (x >= l.left - PAD_X && x <= l.right + PAD_X && y >= l.top - PAD_Y && y <= l.bottom + PAD_Y) return true;
+      return false;
+    };
+
     const frame = () => {
       raf = requestAnimationFrame(frame);
       const r = section.getBoundingClientRect();
-      const isIn =
-        cursor.visible && !cursor.overLink && cursor.x >= r.left && cursor.x <= r.right && cursor.y >= r.top && cursor.y <= r.bottom;
+      const inSection =
+        cursor.visible && cursor.x >= r.left && cursor.x <= r.right && cursor.y >= r.top && cursor.y <= r.bottom;
+      const isIn = inSection && !cursor.overLink && onText(cursor.x, cursor.y);
       if (isIn !== inside) {
         inside = isIn;
         cursor.mode = isIn ? "reveal" : "dot";
@@ -62,10 +86,10 @@ function CursorReveal({ message }) {
       if (inside) {
         radius = Math.min(cursor.r, edge);
       } else if (inBounds && drawn > 0) {
-        // Still over the section but no longer revealing (e.g. moved onto the nav): keep drawing
-        // the disc as it shrinks, and only hand over to the dot once they're the same size
+        // Still over the section but off the words (or onto the nav): keep drawing the disc as it
+        // shrinks, and only hand over to the dot once they're the same size
         radius = Math.min(cursor.r, edge);
-        if (radius <= cursor.r + 0.5 && cursor.r < 24) radius = 0;
+        if (cursor.r < (cursor.overLink ? 24 : 8.5)) radius = 0;
       } else if (drawn > 0) {
         // Left the section: the disc closes at the section's edge and the small dot carries
         // on (never a big solid gold circle over the page)
@@ -101,7 +125,7 @@ function CursorReveal({ message }) {
   return (
     <section ref={sectionRef} className={SECTION}>
       {/* Without the light the words all but vanish into the black */}
-      <p className={PARA}>
+      <p ref={baseRef} className={PARA}>
         {words.map((word, i) => (
           <span key={i} className="mr-3 mt-2 text-[#F3F1EA]/[0.025]">
             {word === "TOGETHER." ? <i>{word}</i> : word}
