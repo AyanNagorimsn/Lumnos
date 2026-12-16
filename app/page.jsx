@@ -1,5 +1,3 @@
-import { ReactLenis } from "./components/react-lenis";
-
 import HeroShowcase from "./components/HeroShowcase";
 import GlowTitle from "./components/GlowTitle";
 import RiseLines, { Rise } from "./components/RiseLines";
@@ -10,7 +8,7 @@ import Closing from "./components/Closing";
 
 export default function Home() {
   return (
-    <ReactLenis root>
+    <>
       <header className="min-h-[100svh] flex flex-col">
         <HeroShowcase />
 
@@ -44,6 +42,6 @@ export default function Home() {
       <Services />
       <RecentWorks />
       <Closing />
-    </ReactLenis>
+    </>
   );
 }
