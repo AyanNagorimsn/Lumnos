@@ -85,9 +85,10 @@ function CursorReveal({ message }) {
     // The light works like a lens: words under it swell a little and are pushed out from its
     // centre, most strongly part-way out, so the lines bow round it and each word tilts along
     // the curve. Moving off, they spring back into straight lines.
-    const PUSH = 0.42;
+    const PUSH = 0.24;
     const SIDEWAYS = 0.5; // less push along the line, so words don't run into their neighbours
-    const SWELL = 0.2;
+    const SWELL = 0.1;
+    const TILT = 0.6; // fraction of the bent line's slope each word takes on
     const lensWords = (cx, cy, R) => {
       for (const wd of words) {
         let tx = 0;
@@ -102,11 +103,11 @@ function CursorReveal({ message }) {
             const f = PUSH * Math.exp(-q * 1.25);
             tx = dx * f * SIDEWAYS;
             ty = dy * f;
-            ta = Math.atan((dy * f * -2 * dx) / (R * R)); // the slope of the bent line here
+            ta = TILT * Math.atan((dy * f * -2 * dx) / (R * R)); // the slope of the bent line here
             ts = 1 + SWELL * Math.exp(-q * 1.3);
           }
         }
-        const k = 0.22; // springy, not instant
+        const k = 0.1; // eases after the light rather than snapping to it
         const nx = wd.x + (tx - wd.x) * k;
         const ny = wd.y + (ty - wd.y) * k;
         const na = wd.a + (ta - wd.a) * k;
