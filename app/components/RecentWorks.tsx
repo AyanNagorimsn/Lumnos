@@ -2,15 +2,43 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import Image from 'next/image';
-// Covers from shiningyu.com (the top of each design)
+import Image, { StaticImageData } from 'next/image';
+// Covers from shiningyu.com (the top of each design). They are also the posters for the videos.
 import mindset2learn from '@/public/images/work/mindset2learn.webp';
 import joeMcdavid from '@/public/images/work/joe-mcdavid.webp';
 import marksModpacks from '@/public/images/work/epic-legion.webp';
-import mapalo from '@/public/images/work/mapalo.webp';
-import genretrade from '@/public/images/work/genretrade.webp';
+import acura from '@/public/images/work/acura.webp';
+import indesign from '@/public/images/work/indesign.webp';
 
 import { useInView } from 'framer-motion';
+
+// A looping recording of the site being scrolled top to bottom. Plays only while on screen.
+function WorkVideo({ src, poster, className, title }: { src: string; poster: StaticImageData; className: string; title: string }) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+  const inView = useInView(ref, { margin: '200px' });
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (inView && !reducedMotion) video.play().catch(() => {});
+    else video.pause();
+  }, [inView]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster.src}
+      className={`${className} aspect-[4/3] object-cover`}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label={`${title} website, scrolling from top to bottom`}
+    />
+  );
+}
 
 const RecentWorks = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -72,6 +100,7 @@ const RecentWorks = () => {
           py: "py-28",
           imgWidth: "w-64",
           imgSrc: mindset2learn,
+          video: "/videos/work/mindset2learn.mp4",
           meta: { kind: "EDUCATION", year: "2026" },
         },
         {
@@ -81,6 +110,7 @@ const RecentWorks = () => {
           py: "py-36",
           imgWidth: "w-96",
           imgSrc: joeMcdavid,
+          video: "/videos/work/joe-mcdavid.mp4",
           meta: { kind: "EDITORIAL", year: "" },
         },
       ],
@@ -95,6 +125,7 @@ const RecentWorks = () => {
           px: "px-24",
           py: "py-48",
           imgSrc: marksModpacks,
+          video: "/videos/work/marks-modpacks.mp4",
           imgWidth: "w-[32rem]",
           meta: { kind: "GAMING", year: "2023–2026" },
         },
@@ -105,22 +136,24 @@ const RecentWorks = () => {
       id: 3,
       articles: [
         {
-          id: "sectionID",
-          title: "Mapalo",
+          id: "acura",
+          title: "Acura",
           px: "px-20",
           py: "py-36",
           imgWidth: "w-96",
-          imgSrc: mapalo,
-          meta: { kind: "AI PRODUCT", year: "" },
+          imgSrc: acura,
+          video: "/videos/work/acura.mp4",
+          meta: { kind: "REAL ESTATE", year: "" },
         },
         {
-          id: "genretrade",
-          title: "GenreTrade",
+          id: "indesign",
+          title: "Indesign",
           px: "px-20",
           py: "py-28",
           imgWidth: "w-64",
-          imgSrc: genretrade,
-          meta: { kind: "FINTECH", year: "" },
+          imgSrc: indesign,
+          video: "/videos/work/indesign.mp4",
+          meta: { kind: "BRIDAL FASHION", year: "" },
         },
       ],
       containerClass: "flex justify-between mt-[35vh]",
@@ -146,18 +179,27 @@ const RecentWorks = () => {
         {sections.map((section) => (
           <div key={section.id} className={section.containerClass}>
             {section.articles.map((article) => (
-              <article key={article.id} className={`w-fit ${article.id === 'sectionID' ? "mt-[35vh]" : ""}`}>
+              <article key={article.id} className={`w-fit ${article.id === 'acura' ? "mt-[35vh]" : ""}`}>
                 <div
                   className={`relative bg-[#e2e2da] ${article.px} ${article.py}`}
                 >
                   <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
                     {article.title}
                   </h1>
-                  <Image
-                    src={article.imgSrc}
-                    className={article.imgWidth}
-                    alt={article.title}
-                  />
+                  {'video' in article && article.video ? (
+                    <WorkVideo
+                      src={article.video}
+                      poster={article.imgSrc}
+                      className={article.imgWidth}
+                      title={article.title}
+                    />
+                  ) : (
+                    <Image
+                      src={article.imgSrc}
+                      className={article.imgWidth}
+                      alt={article.title}
+                    />
+                  )}
                 </div>
 
                 <div className="flex font-semibold justify-between">
