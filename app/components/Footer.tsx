@@ -1,55 +1,15 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { FaArrowUp } from "react-icons/fa";
 
+import LetsTalk from './LetsTalk';
+
+const EMAIL = 'hello@lumnos.com';
 
 export default function Footer() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const textRef = useRef<HTMLSpanElement | null>(null);
-
   const [hoveredIndex, setHoveredIndex] = useState<null | number>(null);
-  const [containerHeight, setContainerHeight] = useState(400);
-
-  useEffect(() => {
-    resizeText();
-    // Re-fit once the web font has loaded (its width differs from the fallback)
-    document.fonts?.ready.then(resizeText);
-
-    window.addEventListener('resize', resizeText);
-
-    return () => {
-      window.removeEventListener('resize', resizeText);
-    };
-  }, []);
-
-  const resizeText = () => {
-    const container = containerRef.current;
-    const text = textRef.current;
-
-    if (!container || !text) {
-      return;
-    }
-
-    const containerWidth = container.offsetWidth;
-    let min = 1;
-    let max = 2500;
-
-    while (min <= max) {
-      const mid = Math.floor((min + max) / 2);
-      text.style.fontSize = mid + 'px';
-
-      if (text.offsetWidth <= containerWidth) {
-        min = mid + 1;
-      } else {
-        max = mid - 1;
-      }
-    }
-
-    text.style.fontSize = max + 'px';
-    setContainerHeight(text.offsetHeight);
-  };
 
   const pages = [
     { name: 'Home', link: '/home' },
@@ -59,7 +19,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full font-sans -mt-12 text-black px-4 lg:px-8 py-8 pt-20 bg-footerBg pb-0">
+    <footer className="w-full font-sans -mt-12 text-black px-4 lg:px-8 py-8 pt-20 bg-footerBg pb-0 overflow-clip">
       <div className="w-full flex flex-col lg:flex-row justify-between">
         <h1 className="text-4xl lg:4xl xl:5xl 2xl:text-6xl font-bold">
           LET’S ILLUMINATE <i className="text-primary">YOUR</i> IDEAS
@@ -70,8 +30,9 @@ export default function Footer() {
             {
               title: 'CONTACTS',
               items: [
-                { type: 'link', href: 'mailto:someone@gmail.com', text: 'someone@gmail.com' },
-                { type: 'text', text: '+87 98 1123 497' }
+                { type: 'link', href: `mailto:${EMAIL}`, text: EMAIL },
+                // 555-01xx numbers are reserved for fiction, so this can never reach a real person
+                { type: 'link', href: 'tel:+12125550147', text: '+1 (212) 555-0147' }
               ]
             },
             {
@@ -131,18 +92,7 @@ export default function Footer() {
       </div>
 
       <div>
-        <div
-          style={{ height: `${containerHeight}px` }}
-          className="mt-4 lg:mt-6 w-full relative overflow-x-hidden no-scrollbar"
-          ref={containerRef}
-        >
-          <span
-            className="absolute select-none z-20 pointer-events-auto leading-none top-0 left-0 font-display whitespace-nowrap text-center uppercase overflow-hidden"
-            ref={textRef}
-          >
-            LET’S TALK
-          </span>
-        </div>
+        <LetsTalk href={`mailto:${EMAIL}`} label={`Let’s talk: email ${EMAIL}`} />
 
         <div className="flex justify-between opacity-75 text-sm xl:text-xl font-semibold border-t border-black/15 py-4">
           <button onClick={() => {}}>PRIVACY POLICY</button>
