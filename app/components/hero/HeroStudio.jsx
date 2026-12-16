@@ -110,6 +110,7 @@ function Warmup({ quality, setQuality }) {
   return null;
 }
 import { cardOpening, roundedOpening } from "./windowShape";
+import WindowShutters from "./WindowShutters";
 import {
   ArcLamp,
   Chair,
@@ -266,6 +267,7 @@ function Scene({ pointer, reducedMotion, frame, active, quality, setQuality }) {
       <TextureProgress />
 
       <WindowWall layout={layout} frame={frame} env={env} />
+      <WindowShutters layout={layout} env={env} />
       <Room halfWidth={4} />
       <Suspense fallback={null}>
         <Desk />
