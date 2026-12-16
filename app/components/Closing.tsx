@@ -37,6 +37,7 @@ const Closing = () => {
   return (
     <section
       ref={sectionRef}
+      id="about"
       className="px-4 xs:px-8 z-20 relative bg-black w-full mt-16 md:mt-24 lg:mt-32 pb-24 md:pb-32 lg:pb-[22vh] rounded-b-3xl lg:rounded-b-[40px]"
     >
       {/* Large screens: the crystal travels with you through the section */}

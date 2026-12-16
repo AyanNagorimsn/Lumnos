@@ -55,14 +55,16 @@ export default function Footer() {
 
   const pages = [
     { name: 'Home', link: '/' },
-    { name: 'about', link: '/about' },
+    // no About or Contact pages yet: About goes to the studio blurb on the home page, Contact to
+    // the footer with the email and phone
+    { name: 'about', link: '/#about' },
     { name: 'work', link: '/work' },
-    { name: 'contact', link: '/contact' }
+    { name: 'contact', link: '#contact' }
   ];
 
   return (
     // tucked 3rem under the last section's rounded corners; the footer shows only through this slot
-    <div ref={wrap} data-reveal className="relative -mt-12">
+    <div ref={wrap} id="contact" data-reveal className="relative -mt-12">
     <footer ref={inner} className="w-full font-sans text-black px-4 lg:px-8 py-8 pt-20 bg-footerBg pb-0 overflow-clip">
       <div className="w-full flex flex-col lg:flex-row justify-between">
         <h1 className="text-4xl lg:4xl xl:5xl 2xl:text-6xl font-bold">
