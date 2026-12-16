@@ -142,7 +142,11 @@ export default function LetsTalk({ href, label }: { href: string; label: string 
         else max = mid - 1;
       }
       text.style.fontSize = max + 'px';
-      setHeight(text.offsetHeight);
+      // Size the box right now, not on React's next render: build() measures it straight after,
+      // and a stale (old font) height put the ground line in the wrong place
+      const h = text.offsetHeight;
+      box.style.height = h + 'px';
+      setHeight(h);
     };
 
     // Build the physics world from the letters as they are laid out now
