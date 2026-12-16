@@ -580,42 +580,164 @@ export function Pinboard() {
 }
 
 /* ------------------------------------------------------------------------------------------
- * Office chair, pushed out from the desk (seen from behind)
+ * Office chair: an ergonomic mesh task chair. Five-star base on twin-wheel casters, gas lift,
+ * tilt housing with its knobs, a seat and a tall narrow-waisted back that are each a frame
+ * with see-through mesh stretched across, and arms on curved supports.
  * ---------------------------------------------------------------------------------------- */
+
+// Fine woven stripes for the mesh; it's see-through, so the seat shows through the back
+function weaveTexture() {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 8;
+  const g = c.getContext("2d");
+  g.fillStyle = "#5a5853";
+  g.fillRect(0, 0, 64, 8);
+  for (let x = 0; x < 64; x += 4) {
+    g.fillStyle = "#26241f";
+    g.fillRect(x, 0, 2, 8);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(14, 14);
+  return t;
+}
+
+// A smooth closed outline from one side's points (x >= 0), mirrored to the other side
+function mirroredShape(side) {
+  const pts = [...side, ...side.slice(0, -1).reverse().map(([x, y]) => [-x, y]).filter(([x]) => x !== 0)];
+  const shape = new THREE.Shape();
+  shape.moveTo(pts[0][0], pts[0][1]);
+  shape.splineThru(pts.slice(1).map(([x, y]) => new THREE.Vector2(x, y)));
+  shape.closePath();
+  return shape;
+}
+
+// The outline as a frame tube plus the mesh panel, both bent by `place(x, y) -> [x, y, z]`
+function framedPanel(shape, place, tubeR) {
+  const panel = new THREE.ShapeGeometry(shape, 20);
+  const p = panel.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = place(p.getX(i), p.getY(i));
+    p.setXYZ(i, x, y, z);
+  }
+  panel.computeVertexNormals();
+  // (the last spaced point repeats the first; a closed curve mustn't have it twice)
+  const ring = shape.getSpacedPoints(96).slice(0, -1).map((v) => new THREE.Vector3(...place(v.x, v.y)));
+  const frame = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ring, true), 160, tubeR, 8, true);
+  return { panel, frame };
+}
+
+// Seat seen from above (x across, second value front-to-back, front is negative)
+const SEAT_SIDE = [[0, 0.2], [0.18, 0.2], [0.232, 0.13], [0.25, -0.04], [0.235, -0.17], [0.16, -0.225], [0, -0.235]];
+// Back, bottom to top
+const BACK_SIDE = [[0, 0], [0.13, 0.005], [0.128, 0.1], [0.17, 0.26], [0.222, 0.44], [0.234, 0.545], [0.2, 0.625], [0.1, 0.656], [0, 0.66]];
+
 export function Chair({ position = [0.78, 0, W + 1.05], rotation = -0.95 }) {
   const { m } = useStudio();
   const seatY = F + 0.47;
+
+  const parts = useMemo(() => {
+    const weave = weaveTexture();
+    const mesh = new THREE.MeshStandardMaterial({
+      map: weave,
+      roughness: 0.85,
+      transparent: true,
+      opacity: 0.86,
+      side: THREE.DoubleSide,
+    });
+    // seat: sides raised a touch, the front rolling down in a waterfall edge
+    const seat = framedPanel(mirroredShape(SEAT_SIDE), (x, z) => {
+      const front = z < -0.11 ? 0.055 * ((-z - 0.11) / 0.125) ** 2 : 0;
+      return [x, 0.018 * (x / 0.25) ** 2 - front + (z > 0.12 ? 0.012 * ((z - 0.12) / 0.08) : 0), z];
+    }, 0.014);
+    // back: wraps forward round the sitter, with a lumbar bulge low down
+    const back = framedPanel(mirroredShape(BACK_SIDE), (x, y) => [
+      x,
+      y,
+      -0.075 * (x / 0.24) ** 2 - 0.022 * Math.exp(-(((y - 0.17) / 0.1) ** 2)),
+    ], 0.016);
+    return { mesh, seat, back, textures: [weave] };
+  }, []);
+  useEffect(
+    () => () => {
+      parts.mesh.dispose();
+      parts.textures.forEach((t) => t.dispose());
+      [parts.seat, parts.back].forEach((g) => (g.panel.dispose(), g.frame.dispose()));
+    },
+    [parts]
+  );
+
   return (
     <group position={position} rotation={[0, rotation, 0]}>
-      {/* five-star base with casters */}
+      {/* five-star base: flat tapered arms sloping down to twin-wheel casters */}
+      <mesh position={[0, F + 0.1, 0]} material={m.darker} castShadow>
+        <cylinderGeometry args={[0.045, 0.055, 0.06, 16]} />
+      </mesh>
       {Array.from({ length: 5 }, (_, i) => {
-        const a = (i / 5) * Math.PI * 2;
-        const ex = Math.cos(a) * 0.28;
-        const ez = Math.sin(a) * 0.28;
+        const a = (i / 5) * Math.PI * 2 + 0.3;
         return (
-          <group key={i}>
-            <Rod from={[0, F + 0.09, 0]} to={[ex, F + 0.06, ez]} r={0.016} material={m.darker} />
-            <mesh position={[ex, F + 0.025, ez]} material={m.darker} castShadow>
-              <sphereGeometry args={[0.025, 12, 10]} />
+          <group key={i} rotation={[0, -a, 0]}>
+            <mesh position={[0.15, F + 0.085, 0]} rotation={[0, 0, -0.12]} material={m.darker} castShadow>
+              <boxGeometry args={[0.27, 0.032, 0.042]} />
             </mesh>
+            <RoundedBox args={[0.04, 0.03, 0.04]} radius={0.008} smoothness={2} position={[0.29, F + 0.06, 0]} material={m.darker} castShadow />
+            {[-1, 1].map((s) => (
+              <mesh key={s} position={[0.29, F + 0.024, s * 0.012]} rotation={[Math.PI / 2, 0, 0]} material={m.darker} castShadow>
+                <cylinderGeometry args={[0.024, 0.024, 0.016, 14]} />
+              </mesh>
+            ))}
           </group>
         );
       })}
-      <Rod from={[0, F + 0.09, 0]} to={[0, seatY - 0.04, 0]} r={0.022} material={m.dark} />
-      {/* seat */}
-      <RoundedBox args={[0.5, 0.08, 0.48]} radius={0.03} smoothness={4} position={[0, seatY, 0]} material={m.dark} {...SH} />
-      {/* back support + backrest, leaning back a touch */}
-      <Rod from={[0, seatY, 0.2]} to={[0, seatY + 0.28, 0.27]} r={0.018} material={m.darker} />
-      <group position={[0, seatY + 0.42, 0.27]} rotation={[0.12, 0, 0]}>
-        <RoundedBox args={[0.46, 0.46, 0.06]} radius={0.03} smoothness={4} material={m.dark} {...SH} />
+      {/* gas lift: a slim chrome-less column in a wider sleeve */}
+      <Rod from={[0, F + 0.12, 0]} to={[0, F + 0.3, 0]} r={0.03} material={m.darker} />
+      <Rod from={[0, F + 0.3, 0]} to={[0, seatY - 0.1, 0]} r={0.02} material={m.dark} />
+
+      {/* tilt housing under the seat, with a tension knob and a lever either side */}
+      <RoundedBox args={[0.2, 0.07, 0.28]} radius={0.02} smoothness={3} position={[0, seatY - 0.085, 0.02]} material={m.darker} {...SH} />
+      <Rod from={[0.1, seatY - 0.1, -0.06]} to={[0.29, seatY - 0.1, -0.06]} r={0.008} material={m.darker} />
+      <mesh position={[0.3, seatY - 0.1, -0.06]} rotation={[0, 0, Math.PI / 2]} material={m.darker} castShadow>
+        <cylinderGeometry args={[0.02, 0.02, 0.045, 14]} />
+      </mesh>
+      <Rod from={[-0.1, seatY - 0.095, 0.05]} to={[-0.27, seatY - 0.095, -0.03]} r={0.008} material={m.darker} />
+      <mesh position={[-0.28, seatY - 0.095, -0.035]} rotation={[0, 0.45, Math.PI / 2]} material={m.darker} castShadow>
+        <cylinderGeometry args={[0.017, 0.017, 0.04, 12]} />
+      </mesh>
+
+      {/* seat: frame and mesh, on a pan that ties it to the housing */}
+      <RoundedBox args={[0.34, 0.02, 0.3]} radius={0.008} smoothness={2} position={[0, seatY - 0.045, 0.02]} material={m.darker} castShadow />
+      <group position={[0, seatY, 0]}>
+        <mesh geometry={parts.seat.frame} material={m.darker} {...SH} />
+        <mesh geometry={parts.seat.panel} material={parts.mesh} castShadow />
       </group>
-      {/* armrests */}
+
+      {/* back supports: curved spines from the housing up to the bottom of the back frame */}
       {[-1, 1].map((s) => (
         <group key={s}>
-          <Rod from={[s * 0.23, seatY + 0.02, 0.02]} to={[s * 0.24, seatY + 0.2, 0.02]} r={0.012} material={m.darker} />
-          <RoundedBox args={[0.06, 0.025, 0.26]} radius={0.01} smoothness={2} position={[s * 0.24, seatY + 0.21, 0]} material={m.darker} {...SH} />
+          <Rod from={[s * 0.09, seatY - 0.08, 0.14]} to={[s * 0.13, seatY + 0.0, 0.24]} r={0.02} material={m.darker} />
+          <Rod from={[s * 0.13, seatY + 0.0, 0.24]} to={[s * 0.125, seatY + 0.1, 0.26]} r={0.018} material={m.darker} />
+          {/* arm: a support curving out from the spine, then the pad */}
+          <Rod from={[s * 0.14, seatY - 0.01, 0.2]} to={[s * 0.26, seatY + 0.05, 0.11]} r={0.014} material={m.darker} />
+          <Rod from={[s * 0.26, seatY + 0.05, 0.11]} to={[s * 0.27, seatY + 0.19, 0.08]} r={0.014} material={m.darker} />
+          <RoundedBox
+            args={[0.085, 0.03, 0.24]}
+            radius={0.012}
+            smoothness={3}
+            position={[s * 0.27, seatY + 0.205, 0.03]}
+            rotation={[0, s * 0.1, 0]}
+            material={m.darker}
+            {...SH}
+          />
         </group>
       ))}
+
+      {/* back, leaning back a little */}
+      <group position={[0, seatY + 0.07, 0.25]} rotation={[0.16, 0, 0]} scale={[1, 0.88, 1]}>
+        <mesh geometry={parts.back.frame} material={m.darker} {...SH} />
+        <mesh geometry={parts.back.panel} material={parts.mesh} castShadow />
+      </group>
     </group>
   );
 }
