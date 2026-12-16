@@ -13,7 +13,7 @@ import RiseLines from './RiseLines';
  * to the paragraph, so the section reads as one scene.
  */
 
-const DIAMOND = { type: 'brilliant', finish: 'obsidian', scrollSpin: 0.004 } as const;
+const DIAMOND = { type: 'brilliant', scrollSpin: 0.004 } as const;
 
 function useIsLarge() {
   const [large, setLarge] = useState<boolean | null>(null);

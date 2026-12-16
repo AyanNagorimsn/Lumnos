@@ -6,7 +6,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float } from "@react-three/drei";
 import { useInView } from "react-intersection-observer";
 import { SHAPES, Studio } from "./three/gold";
-import { FinishedMesh } from "./three/finishes";
+import { ObsidianMesh } from "./three/finishes";
 import { studioLoad } from "./hero/StudioHost";
 
 /* Render a few frames straight away, even off-screen, so the shaders, the environment light and
@@ -20,7 +20,7 @@ function WarmUp({ onDone }) {
   return null;
 }
 
-function SpinningShape({ type, finish, speed, drag, scrollSpin = 0 }) {
+function SpinningShape({ type, speed, drag, scrollSpin = 0 }) {
   const group = useRef();
   const lastScroll = useRef(null);
   const { make, tilt, scale } = SHAPES[type];
@@ -60,7 +60,7 @@ function SpinningShape({ type, finish, speed, drag, scrollSpin = 0 }) {
     <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.5}>
       <group rotation={tilt} scale={scale}>
         <group ref={group}>
-          <FinishedMesh geometry={geometry} finish={finish} />
+          <ObsidianMesh geometry={geometry} />
         </group>
       </group>
     </Float>
@@ -74,7 +74,7 @@ function SpinningShape({ type, finish, speed, drag, scrollSpin = 0 }) {
  * Fills its parent — give the parent a size.
  * Pauses rendering while scrolled off-screen.
  */
-export default function Shape3D({ type = "coin", finish = "gold", speed = 0.6, scrollSpin = 0, className = "" }) {
+export default function Shape3D({ type = "brilliant", speed = 0.6, scrollSpin = 0, className = "" }) {
   const { ref, inView } = useInView({ rootMargin: "200px" });
   const [warm, setWarm] = useState(true);
   // registered in an effect (safe with React's double-mount in development)
@@ -142,7 +142,7 @@ export default function Shape3D({ type = "coin", finish = "gold", speed = 0.6, s
           />
         )}
         <directionalLight position={[-3, 4, 4]} intensity={1.5} color="#ffffff" />
-        <SpinningShape type={type} finish={finish} speed={reducedMotion ? 0 : speed} drag={drag} scrollSpin={reducedMotion ? 0 : scrollSpin} />
+        <SpinningShape type={type} speed={reducedMotion ? 0 : speed} drag={drag} scrollSpin={reducedMotion ? 0 : scrollSpin} />
         <Studio />
       </Canvas>
     </div>

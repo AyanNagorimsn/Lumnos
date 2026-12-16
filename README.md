@@ -1,3 +1,3 @@
 # LUMNOS
 Live at
-https://lumnos-agency.vercel.app
+https://epiclegionstudio.github.io/Lumnos/

@@ -9,7 +9,6 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@radix-ui/react-separator": "^1.1.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
@@ -17,10 +16,6 @@
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.1",
     "autoprefixer": "^10.4.20",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "embla-carousel-class-names": "^8.5.1",
-    "embla-carousel-react": "^8.5.1",
     "framer-motion": "^11.14.4",
     "lenis": "^1.1.18",
     "matter-js": "^0.20.0",
@@ -30,7 +25,6 @@
     "react-dom": "^19.0.0",
     "react-icons": "^5.4.0",
     "react-intersection-observer": "^9.14.0",
-    "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
     "three": "^0.187.0",
     "typescript": "^5.7.2"

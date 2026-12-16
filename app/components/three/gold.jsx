@@ -15,102 +15,6 @@ export const GOLD = "#E5B026"; // exact brand yellow, same as the headings
  * in Blender (lathe / extrude + bevel), so it's a real 3D mesh.
  * ------------------------------------------------------------------------- */
 
-// Coin with concentric grooves on both faces (the hero shape)
-export function coinGeometry() {
-  const top = 0.2; // half thickness
-  const depth = 0.055; // groove depth
-  const grooves = [
-    [0.1, 0.17],
-    [0.3, 0.38],
-    [0.51, 0.59],
-    [0.72, 0.8],
-  ];
-  const slope = 0.012; // tiny slanted wall = soft bevel on the groove edges
-
-  // Top face profile, centre -> outside
-  const face = [[0, top]];
-  for (const [a, b] of grooves) {
-    face.push([a, top], [a + slope, top - depth], [b - slope, top - depth], [b, top]);
-  }
-  face.push([0.9, top]);
-
-  // Rounded outer rim, bottom -> top
-  const rim = [];
-  const r = 0.1;
-  for (let i = 0; i <= 10; i++) {
-    const t = -Math.PI / 2 + (i / 10) * Math.PI;
-    rim.push([0.9 + Math.cos(t) * r, Math.sin(t) * (top - 0.0)]);
-  }
-
-  const bottom = face.map(([x, y]) => [x, -y]); // mirror for the back face
-  const profile = [...bottom, ...rim, ...[...face].reverse()];
-  const geo = new THREE.LatheGeometry(
-    profile.map(([x, y]) => new THREE.Vector2(x, y)),
-    160
-  );
-  geo.rotateX(Math.PI / 2); // face the camera
-  return geo;
-}
-
-// 10-point star, extruded with a bevel (the Services shape)
-export function starGeometry() {
-  const points = 10;
-  const outer = 1;
-  const inner = 0.64;
-  const shape = new THREE.Shape();
-  for (let i = 0; i < points * 2; i++) {
-    const rad = i % 2 === 0 ? outer : inner;
-    const a = (i / (points * 2)) * Math.PI * 2 + Math.PI / 2;
-    const x = Math.cos(a) * rad;
-    const y = Math.sin(a) * rad;
-    i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y);
-  }
-  shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.32,
-    bevelEnabled: true,
-    bevelThickness: 0.05,
-    bevelSize: 0.035,
-    bevelSegments: 5,
-    curveSegments: 1,
-  });
-  geo.center();
-  return geo;
-}
-
-// Double cone / diamond (the Closing shape)
-export function diamondGeometry() {
-  const profile = [
-    [0, -1.25],
-    [0.86, -0.03],
-    [0.88, 0],
-    [0.86, 0.03],
-    [0, 1.25],
-  ];
-  return new THREE.LatheGeometry(
-    profile.map(([x, y]) => new THREE.Vector2(x, y)),
-    128
-  );
-}
-
-// The same double cone cut into 8 flat facets, like a gem. Each facet catches the studio lights
-// as it turns, so you can see it spin (a smooth cone spinning on its own axis looks still).
-export function gemGeometry() {
-  const profile = [
-    [0, -1.25],
-    [0.86, -0.03],
-    [0.88, 0],
-    [0.86, 0.03],
-    [0, 1.25],
-  ];
-  const geo = new THREE.LatheGeometry(
-    profile.map(([x, y]) => new THREE.Vector2(x, y)),
-    8
-  ).toNonIndexed();
-  geo.computeVertexNormals(); // non-indexed: one normal per triangle = flat facets
-  return geo;
-}
-
 // A coin cut like a gem: a flat 12-sided face, bevelled facets down to a thin rim, both sides
 export function cutCoinGeometry() {
   const profile = [
@@ -265,11 +169,7 @@ export function brilliantGeometry() {
 }
 
 export const SHAPES = {
-  coin: { make: coinGeometry, tilt: [0.35, 0, -0.35], scale: 1.05 },
-  star: { make: starGeometry, tilt: [-0.3, 0, 0.15], scale: 1 },
   cutStar: { make: cutStarGeometry, tilt: [-0.3, 0, 0.15], scale: 1 },
-  diamond: { make: diamondGeometry, tilt: [0.12, 0, 0.18], scale: 0.95 },
-  gem: { make: gemGeometry, tilt: [0.12, 0, 0.18], scale: 0.95 },
   // tipped toward the viewer so you see the table and crown facets as it turns
   brilliant: { make: brilliantGeometry, tilt: [0.32, 0, 0.1], scale: 0.95 },
 };
