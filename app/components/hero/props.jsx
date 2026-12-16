@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox, useTexture } from "@react-three/drei";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { brilliantGeometry, cutCoinGeometry, cutStarGeometry } from "../three/gold";
+import { crystalGeometry, cutCoinGeometry, domeGeometry } from "../three/gold";
 import { edgeTubes } from "../three/finishes";
 import { WALL_Z, FLOOR_Y, LAMP_ANGLE, updateFixtureShadow, useBeamGold } from "./lighting";
 import { plasterTexture, posterTexture, stickyTexture, swatchTexture } from "./textures";
@@ -443,9 +443,9 @@ function Sketchbook({ position }) {
 }
 
 function Paperweight({ position }) {
-  // A small brilliant-cut stone lying on the desk, like the Closing diamond
-  const geo = useMemo(brilliantGeometry, []);
-  return <CutGem geometry={geo} edge={0.035} position={[position[0], position[1] + 0.03, position[2]]} rotation={[0.25, 0.4, 0]} scale={0.05} />;
+  // A small cut-glass dome on the desk, black with gold edges like the other pieces
+  const geo = useMemo(domeGeometry, []);
+  return <CutGem geometry={geo} edge={0.028} position={position} rotation={[0, 0.3, 0]} scale={0.06} />;
 }
 
 export function Desk() {
@@ -1369,19 +1369,19 @@ export function Shelf({ x = -2.35 }) {
 }
 
 /* ------------------------------------------------------------------------------------------
- * Right side: sideboard with a vase, books and a slowly turning gold star; the studio poster
+ * Right side: sideboard with a vase, books and a slowly turning crystal; the studio poster
  * ---------------------------------------------------------------------------------------- */
-function Star({ position }) {
+function Crystal({ position }) {
   const { reducedMotion } = useStudio();
-  const geo = useMemo(cutStarGeometry, []);
+  const geo = useMemo(crystalGeometry, []);
   const spin = useRef();
   useFrame((_, d) => {
     if (spin.current) spin.current.rotation.y += Math.min(d, 0.05) * (reducedMotion ? 0.05 : 0.25);
   });
   return (
     <group position={position}>
-      <group position={[0, 0.11, 0]} ref={spin}>
-        <CutGem geometry={geo} edge={0.03} scale={0.075} />
+      <group position={[0, 0.125, 0]} ref={spin}>
+        <CutGem geometry={geo} edge={0.022} scale={0.09} rotation={[0, 0, 0.06]} />
       </group>
       <Rod from={[0, 0.02, 0]} to={[0, 0.04, 0]} r={0.004} />
       <mesh position={[0, 0.01, 0]} castShadow receiveShadow>
@@ -1426,7 +1426,7 @@ export function Sideboard({ x = 2.55 }) {
       )}
       <Vase position={[x - 0.52, top, z - 0.03]} scale={1.25} material={m.light} />
       <Books books={books} />
-      <Star position={[x + 0.45, top, z + 0.02]} />
+      <Crystal position={[x + 0.45, top, z + 0.02]} />
     </group>
   );
 }

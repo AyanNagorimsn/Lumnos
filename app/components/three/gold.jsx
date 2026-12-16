@@ -163,6 +163,53 @@ export function cutStarGeometry() {
   return geo;
 }
 
+
+// A quartz crystal point, cut like the other gems: a six-sided prism with a pointed six-facet
+// tip at the top and a shorter one at the bottom (double-terminated), stood upright.
+export function crystalGeometry() {
+  const sides = 6;
+  const r = 0.38;
+  const ring = (y, turn = 0) =>
+    Array.from({ length: sides }, (_, i) => {
+      const a = (i / sides) * Math.PI * 2 + turn;
+      return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    });
+  const upper = ring(0.42);
+  const lower = ring(-0.5);
+  const tip = new THREE.Vector3(0, 1, 0);
+  const foot = new THREE.Vector3(0, -0.85, 0);
+  const pos = [];
+  const push = (...v) => v.forEach((q) => pos.push(q.x, q.y, q.z));
+  for (let i = 0; i < sides; i++) {
+    const j = (i + 1) % sides;
+    push(upper[j], upper[i], tip); // top facets
+    push(lower[i], lower[j], foot); // bottom facets
+    push(lower[i], upper[i], upper[j]); // prism faces
+    push(lower[i], upper[j], lower[j]);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals(); // flat facets
+  return geo;
+}
+
+// A cut-glass paperweight: a low dome on a flat base, faceted all round the sides and the crown
+export function domeGeometry() {
+  const profile = [
+    [0, 0],
+    [0.92, 0],
+    [0.95, 0.1],
+    [0.84, 0.4],
+    [0.56, 0.64],
+    [0, 0.74],
+  ];
+  const geo = new THREE.LatheGeometry(
+    profile.map(([x, y]) => new THREE.Vector2(x, y)),
+    10
+  ).toNonIndexed();
+  geo.computeVertexNormals(); // flat facets
+  return geo;
+}
 // A round brilliant cut, the classic diamond: an octagonal table on top, star, bezel and upper
 // girdle facets on the crown, a thin girdle band, then the pavilion down to the point (57 facets).
 export function brilliantGeometry() {
