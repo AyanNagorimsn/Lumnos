@@ -40,38 +40,104 @@ function CursorReveal({ message }) {
     const section = sectionRef.current;
     const lens = lensRef.current;
     if (!section || !lens) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     let inside = false;
     let drawn = 0; // radius of the disc as last drawn
+
+    // Where every word sits when nothing pushes it, in the section's own coordinates. Read from
+    // the layout (offsets ignore transforms), so the words can move without the hit-test moving.
+    const baseSpans = [...baseRef.current.children];
+    const lensSpans = [...lens.querySelector("p").children];
+    let words = [];
+    let lines = [];
+    const measure = () => {
+      words = [];
+      const byTop = new Map();
+      baseSpans.forEach((el, i) => {
+        if (!el.textContent.trim()) return; // the leading spacer words
+        const left = el.offsetLeft;
+        const top = el.offsetTop;
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        words.push({ els: [el, lensSpans[i]], cx: left + w / 2, cy: top + h / 2, x: 0, y: 0, a: 0, s: 1 });
+        const key = Math.round(top);
+        const l = byTop.get(key);
+        if (l) {
+          l.left = Math.min(l.left, left);
+          l.right = Math.max(l.right, left + w);
+        } else byTop.set(key, { left, right: left + w, top, bottom: top + h });
+      });
+      lines = [...byTop.values()];
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(section);
+    document.fonts?.ready.then(measure);
 
     // Is the cursor on the text? Each line of words counts as one band (so the gaps between words
     // don't flicker), with a little slack around it.
     const PAD_X = 14;
     const PAD_Y = 6;
-    const onText = (x, y) => {
-      const spans = baseRef.current?.children ?? [];
-      const lines = new Map();
-      for (const el of spans) {
-        if (!el.textContent.trim()) continue; // the leading spacer words
-        const b = el.getBoundingClientRect();
-        const key = Math.round(b.top);
-        const l = lines.get(key);
-        if (l) {
-          l.left = Math.min(l.left, b.left);
-          l.right = Math.max(l.right, b.right);
-        } else lines.set(key, { left: b.left, right: b.right, top: b.top, bottom: b.bottom });
+    const onText = (x, y) =>
+      lines.some((l) => x >= l.left - PAD_X && x <= l.right + PAD_X && y >= l.top - PAD_Y && y <= l.bottom + PAD_Y);
+
+    // The light works like a lens: words under it swell a little and are pushed out from its
+    // centre, most strongly part-way out, so the lines bow round it and each word tilts along
+    // the curve. Moving off, they spring back into straight lines.
+    const PUSH = 0.42;
+    const SIDEWAYS = 0.5; // less push along the line, so words don't run into their neighbours
+    const SWELL = 0.2;
+    const lensWords = (cx, cy, R) => {
+      for (const wd of words) {
+        let tx = 0;
+        let ty = 0;
+        let ta = 0;
+        let ts = 1;
+        if (R > 20 && !reduced) {
+          const dx = wd.cx - cx;
+          const dy = wd.cy - cy;
+          const q = (dx * dx + dy * dy) / (R * R);
+          if (q < 4) {
+            const f = PUSH * Math.exp(-q * 1.25);
+            tx = dx * f * SIDEWAYS;
+            ty = dy * f;
+            ta = Math.atan((dy * f * -2 * dx) / (R * R)); // the slope of the bent line here
+            ts = 1 + SWELL * Math.exp(-q * 1.3);
+          }
+        }
+        const k = 0.22; // springy, not instant
+        const nx = wd.x + (tx - wd.x) * k;
+        const ny = wd.y + (ty - wd.y) * k;
+        const na = wd.a + (ta - wd.a) * k;
+        const ns = wd.s + (ts - wd.s) * k;
+        const moved = Math.abs(nx - wd.x) + Math.abs(ny - wd.y) + Math.abs(ns - wd.s) * 50 + Math.abs(na - wd.a) * 50;
+        if (moved < 0.02) {
+          // settled; at rest, drop the transform entirely
+          if ((wd.x || wd.y || wd.a || wd.s !== 1) && tx === 0 && ty === 0 && ts === 1) {
+            wd.x = wd.y = wd.a = 0;
+            wd.s = 1;
+            for (const el of wd.els) el.style.transform = "";
+          }
+          continue;
+        }
+        wd.x = nx;
+        wd.y = ny;
+        wd.a = na;
+        wd.s = ns;
+        const t = `translate(${nx.toFixed(1)}px, ${ny.toFixed(1)}px) rotate(${na.toFixed(4)}rad) scale(${ns.toFixed(3)})`;
+        for (const el of wd.els) el.style.transform = t;
       }
-      for (const l of lines.values())
-        if (x >= l.left - PAD_X && x <= l.right + PAD_X && y >= l.top - PAD_Y && y <= l.bottom + PAD_Y) return true;
-      return false;
     };
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
       const r = section.getBoundingClientRect();
+      const sx = cursor.x - r.left;
+      const sy = cursor.y - r.top;
       const inSection =
         cursor.visible && cursor.x >= r.left && cursor.x <= r.right && cursor.y >= r.top && cursor.y <= r.bottom;
-      const isIn = inSection && !cursor.overLink && onText(cursor.x, cursor.y);
+      const isIn = inSection && !cursor.overLink && onText(sx, sy);
       if (isIn !== inside) {
         inside = isIn;
         cursor.mode = isIn ? "reveal" : "dot";
@@ -97,7 +163,8 @@ function CursorReveal({ message }) {
       }
       cursor.handoff = radius > 0 && !inside;
       drawn = radius;
-      lens.style.clipPath = `circle(${radius.toFixed(1)}px at ${(cursor.x - r.left).toFixed(1)}px ${(cursor.y - r.top).toFixed(1)}px)`;
+      lens.style.clipPath = `circle(${radius.toFixed(1)}px at ${sx.toFixed(1)}px ${sy.toFixed(1)}px)`;
+      lensWords(sx, sy, radius);
     };
 
     // Only track while the section is near the screen
@@ -111,12 +178,18 @@ function CursorReveal({ message }) {
         cursor.r = 7;
         drawn = 0;
         lens.style.clipPath = "circle(0px at 0px 0px)";
+        for (const wd of words) {
+          wd.x = wd.y = wd.a = 0;
+          wd.s = 1;
+          for (const el of wd.els) el.style.transform = "";
+        }
       }
     });
     io.observe(section);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      ro.disconnect();
       if (inside) cursor.mode = "dot";
       cursor.handoff = false;
     };
