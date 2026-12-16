@@ -7,7 +7,7 @@
  *     Your mouse moves your eye, so the room shifts with true parallax and the window's sides
  *     open up on one side and close on the other.
  *   - The room is dark. The only light is the monitor and the torch you hold: it follows your
- *     cursor, flickers on when the page loads and wanders slowly when you're away.
+ *     cursor, is on from the moment the page loads and wanders slowly when you're away.
  *   - Clay-model style: matte warm greys, the brand gold, and the real project work on the
  *     monitor and the pinboard.
  */

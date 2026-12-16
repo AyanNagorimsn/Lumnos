@@ -26,7 +26,7 @@ export function useLightState() {
     dir: new THREE.Vector3(0, 0, -1),
     cosOuter: Math.cos(SPOT_ANGLE),
     cosInner: Math.cos(SPOT_ANGLE * (1 - SPOT_PENUMBRA * 0.85)),
-    power: 0, // 0..1, includes the start-up flicker
+    power: 1, // 0..1
   });
 }
 
@@ -41,26 +41,14 @@ export function screenRect(layout, aspect) {
   return { w: h * aspect, h, cy: layout.cy };
 }
 
-// Old-bulb start-up: off, blink, blink, steady
-function flicker(t) {
-  if (t < 0.35) return 0;
-  if (t < 0.42) return 0.9;
-  if (t < 0.55) return 0.08;
-  if (t < 0.62) return 0.75;
-  if (t < 0.7) return 0.25;
-  if (t < 1.1) return THREE.MathUtils.smoothstep(t, 0.7, 1.1);
-  return 1;
-}
-
 export function LightRig({ pointer, light, reducedMotion, layout, intensity = 120 }) {
   const spot = useRef();
   const { camera, scene, size } = useThree();
-  const aim = useRef(new THREE.Vector3(-4, 1, WALL_Z));
+  const aim = useRef(null); // set on the first frame, already pointing into the room
   const desired = useMemo(() => new THREE.Vector3(), []);
   const ray = useMemo(() => new THREE.Raycaster(), []);
   const ndc = useMemo(() => new THREE.Vector2(), []);
   const eye = useRef(new THREE.Vector2(0, 0));
-  const started = useRef(null);
   const targetObj = useMemo(() => new THREE.Object3D(), []);
 
   useEffect(() => {
@@ -71,8 +59,6 @@ export function LightRig({ pointer, light, reducedMotion, layout, intensity = 12
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const now = state.clock.elapsedTime;
-    if (started.current === null) started.current = now;
-    const t = now - started.current;
     const p = pointer.current;
     const scr = screenRect(layout, size.width / Math.max(size.height, 1));
 
@@ -105,13 +91,7 @@ export function LightRig({ pointer, light, reducedMotion, layout, intensity = 12
     const halfH = (scr.h / 2) * s;
 
     let lambda;
-    const intro = !reducedMotion && t < 2.4;
-    if (intro) {
-      // Sweep in from the left after the flicker
-      const q = THREE.MathUtils.smoothstep(t, 0.9, 2.4);
-      desired.set(THREE.MathUtils.lerp(-halfW * 0.7, 0, q), scr.cy + THREE.MathUtils.lerp(0.9, 0.2, q), WALL_Z);
-      lambda = 6;
-    } else if (p.active) {
+    if (p.active) {
       // Ray from the eye through the pointer, onto the back wall
       ndc.set(p.x, p.y);
       ray.setFromCamera(ndc, camera);
@@ -133,6 +113,8 @@ export function LightRig({ pointer, light, reducedMotion, layout, intensity = 12
     desired.x = THREE.MathUtils.clamp(desired.x, -halfW * 0.95, halfW * 0.95);
     desired.y = THREE.MathUtils.clamp(desired.y, FLOOR_Y + 0.2, scr.cy + halfH * 0.95);
 
+    // No intro: the beam starts where it should be and is yours to steer straight away
+    if (!aim.current) aim.current = desired.clone();
     const a = aim.current;
     a.x = THREE.MathUtils.damp(a.x, desired.x, lambda, dt);
     a.y = THREE.MathUtils.damp(a.y, desired.y, lambda, dt);
@@ -143,7 +125,7 @@ export function LightRig({ pointer, light, reducedMotion, layout, intensity = 12
     const L = light.current;
     L.pos.set(layout.lamp[0] + a.x * 0.3, layout.lamp[1] + (a.y - scr.cy) * 0.15, layout.lamp[2]);
     L.dir.copy(a).sub(L.pos).normalize();
-    L.power = reducedMotion ? 1 : flicker(t);
+    L.power = 1;
 
     if (spot.current) {
       spot.current.position.copy(L.pos);
@@ -160,7 +142,7 @@ export function LightRig({ pointer, light, reducedMotion, layout, intensity = 12
       angle={SPOT_ANGLE}
       penumbra={SPOT_PENUMBRA}
       decay={2}
-      intensity={0}
+      intensity={intensity}
       target={targetObj}
       castShadow
       shadow-mapSize={[2048, 2048]}
