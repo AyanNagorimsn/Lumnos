@@ -62,7 +62,7 @@ export default function Footer() {
     <footer className="w-full font-sans -mt-12 text-black px-4 lg:px-8 py-8 pt-20 bg-footerBg pb-0">
       <div className="w-full flex flex-col lg:flex-row justify-between">
         <h1 className="text-4xl lg:4xl xl:5xl 2xl:text-6xl font-bold">
-          LET’S ILLUMINATE <i>YOUR</i> IDEAS
+          LET’S ILLUMINATE <i className="text-primary">YOUR</i> IDEAS
         </h1>
 
         <div className="flex gap-20">
