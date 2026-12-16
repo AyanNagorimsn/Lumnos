@@ -16,14 +16,85 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas, useThree } from "@react-three/fiber";
-import { PerformanceMonitor, SoftShadows } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { PerformanceMonitor, SoftShadows, useProgress } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette, Noise, ToneMapping } from "@react-three/postprocessing";
 import { BlendFunction, ToneMappingMode } from "postprocessing";
 import { useInView } from "react-intersection-observer";
 import { useStudioEnvMap } from "../three/gold";
 import { Dust, LightRig, RoomLights, SCREEN_Z, WALL_Z, screenRect, useLightState, useSwitches } from "./lighting";
 import { cursor } from "../Cursor";
+import { studioLoad } from "./StudioHost";
+
+/* ------------------------------------------------------------------------------------------
+ * Quality. The loading screen (the shutters) stays shut until the room is really ready: code,
+ * textures, every shader compiled, and a short speed test. If this computer can't hold a smooth
+ * frame rate at a level, it drops a level and tests again, all before the shutters open, so
+ * nothing has to recompile (and stutter) once you can see the room.
+ * ---------------------------------------------------------------------------------------- */
+const QUALITY = {
+  high: { dpr: 1.5, soft: 10, msaa: 4, bloom: true },
+  medium: { dpr: 1.1, soft: 6, msaa: 0, bloom: true },
+  low: { dpr: 0.8, soft: 0, msaa: 0, bloom: false },
+};
+const BENCH_FRAMES = 36; // frames timed in the speed test
+const BENCH_SKIP = 8; // the first few frames still settle in
+const SLOW_MS = 22; // median frame slower than this (~45 fps) = too heavy for this machine
+
+function startingQuality() {
+  if (typeof navigator === "undefined") return "high";
+  const cores = navigator.hardwareConcurrency || 8;
+  const memory = navigator.deviceMemory || 8;
+  return cores <= 4 || memory <= 4 ? "medium" : "high";
+}
+
+/* Texture downloads (monitor, pinboard) feed the loading progress */
+function TextureProgress() {
+  const { progress } = useProgress();
+  useEffect(() => studioLoad.progress(0.15 + 0.4 * (progress / 100)), [progress]);
+  return null;
+}
+
+/* Compile every shader up front, then time a few frames; step quality down if it's too slow */
+function Warmup({ quality, setQuality }) {
+  const { gl, scene, camera } = useThree();
+  const phase = useRef("compile");
+  const samples = useRef([]);
+  const last = useRef(0);
+  useEffect(() => {
+    let dead = false;
+    phase.current = "compile";
+    samples.current = [];
+    last.current = 0;
+    studioLoad.progress(0.6);
+    const compiled = gl.compileAsync ? gl.compileAsync(scene, camera) : Promise.resolve(gl.compile(scene, camera));
+    compiled
+      .catch(() => {})
+      .then(() => {
+        if (dead) return;
+        phase.current = "bench";
+        studioLoad.progress(0.72);
+      });
+    return () => {
+      dead = true;
+    };
+  }, [quality, gl, scene, camera]);
+  useFrame(() => {
+    if (phase.current !== "bench") return;
+    const now = performance.now();
+    if (last.current) samples.current.push(now - last.current);
+    last.current = now;
+    const n = samples.current.length;
+    studioLoad.progress(0.72 + 0.26 * Math.min(n / BENCH_FRAMES, 1));
+    if (n < BENCH_FRAMES) return;
+    phase.current = "done";
+    const timed = samples.current.slice(BENCH_SKIP).sort((a, b) => a - b);
+    const median = timed[timed.length >> 1];
+    if (median > SLOW_MS && quality !== "low") setQuality(quality === "high" ? "medium" : "low");
+    else studioLoad.done();
+  });
+  return null;
+}
 import { cardOpening, roundedOpening } from "./windowShape";
 import {
   ArcLamp,
@@ -151,7 +222,8 @@ function Clickables({ pointer, targets, active }) {
   return null;
 }
 
-function Scene({ pointer, reducedMotion, frame, active }) {
+function Scene({ pointer, reducedMotion, frame, active, quality, setQuality }) {
+  const q = QUALITY[quality];
   const { size } = useThree();
   const aspect = size.width / Math.max(size.height, 1);
   const layout = useMemo(() => layoutFor(aspect), [aspect >= 2.4, aspect >= 1.15]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -176,13 +248,16 @@ function Scene({ pointer, reducedMotion, frame, active }) {
       <LightRig pointer={pointer} light={light} reducedMotion={reducedMotion} layout={layout} intensity={layout.spot} />
       <RoomLights light={light} switches={switches} />
       <Clickables pointer={pointer} targets={targets} active={active} />
-      <SoftShadows size={30} samples={10} focus={0} />
+      {q.soft > 0 && <SoftShadows size={30} samples={q.soft} focus={0} />}
+      <TextureProgress />
 
       <WindowWall layout={layout} frame={frame} env={env} />
       <Room halfWidth={4} />
       <Suspense fallback={null}>
         <Desk />
         <Pinboard />
+        {/* mounts once the textured props have loaded */}
+        <Warmup quality={quality} setQuality={setQuality} />
       </Suspense>
       <Rug />
       <Chair />
@@ -196,8 +271,8 @@ function Scene({ pointer, reducedMotion, frame, active }) {
       <FloorPlant position={[3.55, -1.55, WALL_Z + 0.4]} />
       <Dust light={light} />
 
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.4} />
+      <EffectComposer multisampling={q.msaa}>
+        {q.bloom ? <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.4} /> : <></>}
         <ToneMapping mode={ToneMappingMode.NEUTRAL} />
         <Vignette offset={0.3} darkness={0.55} />
         <Noise opacity={0.05} premultiply blendFunction={BlendFunction.SOFT_LIGHT} />
@@ -211,7 +286,12 @@ export default function HeroStudio({ frame = "card", active = true }) {
   const activeRef = useRef(active);
   activeRef.current = active;
   const { ref: inViewRef, inView } = useInView({ rootMargin: "100px" });
-  const [dpr, setDpr] = useState(1.5);
+  const [quality, setQuality] = useState(startingQuality);
+  // never render more pixels than the screen has (a 1x screen at 1.5x is 2.25x the work)
+  const screenDpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+  const [dpr, setDpr] = useState(() => Math.min(QUALITY[quality].dpr, screenDpr));
+  useEffect(() => setDpr(Math.min(QUALITY[quality].dpr, screenDpr)), [quality, screenDpr]);
+  useEffect(() => studioLoad.progress(0.15), []); // the studio's code has arrived
   const box = useRef(null);
   const pointer = useRef({ x: 0, y: 0, active: false });
   const reducedMotion =
@@ -263,8 +343,16 @@ export default function HeroStudio({ frame = "card", active = true }) {
         gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
         frameloop={inView && active ? "always" : "never"}
       >
-        <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} />
-        <Scene pointer={pointer} reducedMotion={reducedMotion} frame={frame} active={activeRef} />
+        {/* if it struggles later anyway, only shed pixels: that needs no recompiling */}
+        <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(0.7, d * 0.85))} />
+        <Scene
+          pointer={pointer}
+          reducedMotion={reducedMotion}
+          frame={frame}
+          active={activeRef}
+          quality={quality}
+          setQuality={setQuality}
+        />
       </Canvas>
     </div>
   );

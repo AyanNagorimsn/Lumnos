@@ -17,17 +17,67 @@ import { useEffect, useRef, useState } from "react";
 // Loaded only once a page actually has a hero (and only in the browser)
 const HeroStudio = dynamic(() => import("./HeroStudio"), { ssr: false });
 
-/* Which slot (if any) is on the page right now */
+/* Which slot (if any) is on the page right now, and how far the studio has loaded */
 const store = {
   slot: null,
   frame: null,
+  progress: 0, // 0..1, real: code, textures, shaders, a speed test
+  heroDone: false,
+  pending: 0, // other things warming up for the page (the section shapes)
+  ready: false, // once true it stays true for the visit
+  check() {
+    if (!this.ready && this.heroDone && this.pending === 0) {
+      this.ready = true;
+      this.progress = 1;
+    }
+    this.emit();
+  },
   listeners: new Set(),
+  emit() {
+    this.listeners.forEach((fn) => fn());
+  },
   set(slot, frame) {
     this.slot = slot;
     this.frame = frame;
-    this.listeners.forEach((fn) => fn());
+    this.emit();
   },
 };
+
+/* Called by the studio as it loads */
+export const studioLoad = {
+  progress(v) {
+    if (store.ready || v <= store.progress) return;
+    store.progress = Math.min(v, 1);
+    store.emit();
+  },
+  done() {
+    store.heroDone = true;
+    store.check();
+  },
+  /* Something else the page should prepare before it opens; call the returned function when done */
+  task() {
+    if (store.ready) return () => {};
+    store.pending++;
+    let finished = false;
+    return () => {
+      if (finished) return;
+      finished = true;
+      store.pending--;
+      store.check();
+    };
+  },
+};
+
+/* { progress, ready } for the loading screen */
+export function useStudioLoad() {
+  const [, rerender] = useState(0);
+  useEffect(() => {
+    const fn = () => rerender((n) => n + 1);
+    store.listeners.add(fn);
+    return () => store.listeners.delete(fn);
+  }, []);
+  return { progress: store.progress, ready: store.ready };
+}
 
 /* Marks where the studio goes. Give it the size, shape and backdrop the room should have. */
 export function StudioSlot({ frame, className = "" }) {
@@ -53,19 +103,20 @@ export default function StudioHost() {
     };
     store.listeners.add(update);
     update();
+    studioLoad.progress(0.04); // the host is up; the studio's code is downloading
     return () => store.listeners.delete(update);
   }, []);
 
   const slot = store.slot;
 
-  // Lay the studio over the slot. Positions are relative to <body>, so scrolling needs no work;
-  // this only catches layout changes (resize, fonts, the navbar gap).
+  // Lay the studio over the slot. Positions are relative to <body>, so scrolling needs no work:
+  // only layout changes move it (resize, fonts, the navbar gap), so re-place on those instead of
+  // measuring every frame.
   useEffect(() => {
     if (!slot) return;
     let raf = 0;
     let last = "";
     const place = () => {
-      raf = requestAnimationFrame(place);
       const el = box.current;
       if (!el) return;
       const r = slot.getBoundingClientRect();
@@ -78,8 +129,24 @@ export default function StudioHost() {
       el.style.width = `${r.width}px`;
       el.style.height = `${r.height}px`;
     };
+    const soon = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(place);
+    };
     place();
-    return () => cancelAnimationFrame(raf);
+    const ro = new ResizeObserver(soon);
+    ro.observe(slot);
+    ro.observe(document.body);
+    window.addEventListener("resize", soon);
+    document.fonts?.ready.then(soon);
+    // the hero's top margin is set from the navbar after mount; catch any late shifts
+    const late = [100, 400, 1200].map((ms) => setTimeout(soon, ms));
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("resize", soon);
+      late.forEach(clearTimeout);
+    };
   }, [slot]);
 
   if (!frame) return null;
@@ -88,7 +155,7 @@ export default function StudioHost() {
     <div
       ref={box}
       aria-hidden="true"
-      className={`absolute z-[1] select-none pointer-events-none bg-[#0b0a09] ${shape}`}
+      className={`absolute z-0 select-none pointer-events-none bg-[#0b0a09] ${shape}`}
       style={{ visibility: slot ? "visible" : "hidden" }}
     >
       <HeroStudio frame={frame} active={!!slot} />

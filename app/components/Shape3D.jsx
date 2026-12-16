@@ -1,12 +1,24 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float } from "@react-three/drei";
 import { useInView } from "react-intersection-observer";
 import { SHAPES, Studio } from "./three/gold";
 import { FinishedMesh } from "./three/finishes";
+import { studioLoad } from "./hero/StudioHost";
+
+/* Render a few frames straight away, even off-screen, so the shaders, the environment light and
+   the edge geometry are all ready while the page's loading screen is up; otherwise the first
+   frame on scrolling into view stalls. Tells the loading screen when it's done. */
+function WarmUp({ onDone }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    if (++frames.current === 4) onDone();
+  });
+  return null;
+}
 
 function SpinningShape({ type, finish, speed, drag, scrollSpin = 0 }) {
   const group = useRef();
@@ -64,6 +76,14 @@ function SpinningShape({ type, finish, speed, drag, scrollSpin = 0 }) {
  */
 export default function Shape3D({ type = "coin", finish = "gold", speed = 0.6, scrollSpin = 0, className = "" }) {
   const { ref, inView } = useInView({ rootMargin: "200px" });
+  const [warm, setWarm] = useState(true);
+  // registered in an effect (safe with React's double-mount in development)
+  const finishTask = useRef(() => {});
+  useEffect(() => {
+    const done = studioLoad.task();
+    finishTask.current = done;
+    return done;
+  }, []);
   const reducedMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -111,8 +131,16 @@ export default function Shape3D({ type = "coin", finish = "gold", speed = 0.6, s
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.NeutralToneMapping;
         }}
-        frameloop={inView ? "always" : "never"}
+        frameloop={inView || warm ? "always" : "never"}
       >
+        {warm && (
+          <WarmUp
+            onDone={() => {
+              setWarm(false);
+              finishTask.current();
+            }}
+          />
+        )}
         <directionalLight position={[-3, 4, 4]} intensity={1.5} color="#ffffff" />
         <SpinningShape type={type} finish={finish} speed={reducedMotion ? 0 : speed} drag={drag} scrollSpin={reducedMotion ? 0 : scrollSpin} />
         <Studio />

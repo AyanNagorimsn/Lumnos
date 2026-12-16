@@ -7,6 +7,7 @@ import cardFrame from "@/public/images/heroCardFrame.svg";
 // The 3D studio itself lives in the root layout (StudioHost) so it's built once per visit;
 // here we only mark where it appears.
 import { StudioSlot } from "./hero/StudioHost";
+import Shutters from "./hero/Shutters";
 
 function useIsDesktop() {
   const [isDesktop, setIsDesktop] = useState(null);
@@ -49,6 +50,11 @@ const HeroShowcase = () => {
         <div className="hero-window-mask absolute inset-0 bg-[#0b0a09]">
           {isDesktop && <StudioSlot frame="card" className="absolute inset-0" />}
         </div>
+        {/* the loading screen: shutters over the window until the room is ready (its own
+            window-shaped layer, above the room and below the card frame) */}
+        <div className="hero-window-mask absolute inset-0 z-[1]">
+          <Shutters />
+        </div>
         {/* above the studio, which is laid over this card from the layout */}
         <Image className="absolute inset-0 z-[2] w-full h-full" src={cardFrame} alt="" priority />
       </div>
@@ -56,6 +62,7 @@ const HeroShowcase = () => {
       {/* Phones & tablets: the room in a rounded card */}
       <div className="lg:hidden relative w-full aspect-[361/460] sm:aspect-[16/10] max-h-[52svh] sm:max-h-[60svh] rounded-2xl bg-[#0b0a09] overflow-hidden">
         {isDesktop === false && <StudioSlot frame="rounded" className="absolute inset-0" />}
+        <Shutters />
       </div>
     </div>
   );
