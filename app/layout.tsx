@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { Inter, Montserrat } from 'next/font/google';
 
 import './globals.css';
 
@@ -9,15 +8,18 @@ import Footer from './components/Footer';
 import Cursor from './components/Cursor';
 import StudioHost from './components/hero/StudioHost';
 
-const inter = Inter({
-  subsets: ['latin'],
+// Fonts are files in the project (variable fonts, latin), not fetched from Google Fonts at build
+// time: that download failed on GitHub's build machine and broke the deploy.
+const inter = localFont({
+  src: './fonts/inter-latin.woff2',
+  weight: '100 900',
   variable: '--font-inter'
 });
 
-// Display typeface for titles
-const montserrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800', '900'],
+// Display typeface for titles (Medium 500 to Black 900)
+const montserrat = localFont({
+  src: './fonts/montserrat-latin.woff2',
+  weight: '500 900',
   variable: '--font-display'
 });
 
