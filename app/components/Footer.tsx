@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { FaArrowUp } from "react-icons/fa";
 
@@ -8,8 +8,59 @@ import LetsTalk from './LetsTalk';
 
 const EMAIL = 'hello@lumnos.com';
 
+/*
+ * The footer is revealed rather than scrolled in: it holds still at the bottom of the screen
+ * while the page's black last section slides up off it, so it seems to be lying underneath
+ * the whole time. Done with one transform written in the scroll handler (no fixed layer, no
+ * per-frame work when it's off screen). If the footer is taller than the screen (phones), it
+ * just scrolls in normally.
+ */
+function useReveal() {
+  const wrap = useRef<HTMLDivElement | null>(null);
+  const inner = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const w = wrap.current;
+    const el = inner.current;
+    if (!w || !el) return;
+    let h = 0;
+    let vh = window.innerHeight;
+    let last = NaN;
+
+    const update = () => {
+      const t = w.getBoundingClientRect().top;
+      // how far the footer still has to travel before it's fully in place at the page's end
+      const left = t - (vh - h);
+      const y = h > vh * 0.95 || left < 1 ? 0 : -Math.round(Math.min(left, h));
+      if (y === last) return;
+      last = y;
+      el.style.transform = y ? `translate3d(0, ${y.toFixed(1)}px, 0)` : '';
+    };
+    const measure = () => {
+      h = el.offsetHeight;
+      vh = window.innerHeight;
+      last = NaN;
+      update();
+    };
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', measure);
+    measure();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  return { wrap, inner };
+}
+
 export default function Footer() {
   const [hoveredIndex, setHoveredIndex] = useState<null | number>(null);
+  const { wrap, inner } = useReveal();
 
   const pages = [
     { name: 'Home', link: '/home' },
@@ -19,7 +70,9 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full font-sans -mt-12 text-black px-4 lg:px-8 py-8 pt-20 bg-footerBg pb-0 overflow-clip">
+    // tucked 3rem under the last section's rounded corners; the wrapper clips the footer while it waits
+    <div ref={wrap} className="relative -mt-12 overflow-hidden">
+    <footer ref={inner} className="w-full font-sans text-black px-4 lg:px-8 py-8 pt-20 bg-footerBg pb-0 overflow-clip">
       <div className="w-full flex flex-col lg:flex-row justify-between">
         <h1 className="text-4xl lg:4xl xl:5xl 2xl:text-6xl font-bold">
           LET’S ILLUMINATE <i className="text-primary">YOUR</i> IDEAS
@@ -106,5 +159,6 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+    </div>
   );
 }

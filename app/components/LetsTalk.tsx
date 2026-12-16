@@ -20,8 +20,8 @@ import { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
 
 const WORD = Array.from('LET’S TALK');
-const STAGGER = 90; // ms between letters on the way in
-const RISE = 1500; // ms for each letter to rise
+const STAGGER = 45; // ms between letters on the way in
+const RISE = 800; // ms for each letter to rise
 const EASE = 'cubic-bezier(0.65, 0, 0.25, 1)'; // slow start, smooth glide, soft landing
 const STEP = 1000 / 60;
 
@@ -332,7 +332,7 @@ export default function LetsTalk({ href, label }: { href: string; label: string 
         }
         start();
       },
-      { threshold: 0.35 }
+      { threshold: 0 }
     );
     io.observe(box);
 

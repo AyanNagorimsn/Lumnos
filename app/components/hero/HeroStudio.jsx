@@ -49,9 +49,23 @@ function startingQuality() {
 }
 
 /* Texture downloads (monitor, pinboard) feed the loading progress */
+// Listens to drei's loader store directly rather than through the hook: the store updates
+// while textured props are rendering, and React refuses state changes in the middle of
+// another component's render. The update is passed on once the render is over.
 function TextureProgress() {
-  const { progress } = useProgress();
-  useEffect(() => studioLoad.progress(0.15 + 0.4 * (progress / 100)), [progress]);
+  useEffect(() => {
+    let queued = false;
+    const send = () => {
+      queued = false;
+      studioLoad.progress(0.15 + 0.4 * (useProgress.getState().progress / 100));
+    };
+    send();
+    return useProgress.subscribe(() => {
+      if (queued) return;
+      queued = true;
+      queueMicrotask(send);
+    });
+  }, []);
   return null;
 }
 
