@@ -5,21 +5,27 @@ import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float } from "@react-three/drei";
 import { useInView } from "react-intersection-observer";
-import { SHAPES, Studio, grainTexture, goldMaterialProps } from "./three/gold";
+import { SHAPES, Studio } from "./three/gold";
+import { FinishedMesh } from "./three/finishes";
 
-
-
-function SpinningShape({ type, speed, drag }) {
+function SpinningShape({ type, finish, speed, drag, scrollSpin = 0 }) {
   const group = useRef();
+  const lastScroll = useRef(null);
   const { make, tilt, scale } = SHAPES[type];
   const geometry = useMemo(make, [make]);
-  const grain = useMemo(grainTexture, []);
 
   useFrame((_, delta) => {
     const g = group.current;
     const d = drag.current;
     if (!g) return;
     const dt = Math.min(delta, 0.05);
+
+    // Scrolling the page turns it: down spins it forward, up spins it back
+    if (scrollSpin) {
+      const y = window.scrollY;
+      if (lastScroll.current !== null) g.rotation.y += (y - lastScroll.current) * scrollSpin;
+      lastScroll.current = y;
+    }
 
     if (d.active) {
       // Follow the mouse directly, and remember how fast it was moving
@@ -42,10 +48,7 @@ function SpinningShape({ type, speed, drag }) {
     <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.5}>
       <group rotation={tilt} scale={scale}>
         <group ref={group}>
-          <mesh geometry={geometry}>
-            {/* Polished gold in the brand yellow, with a faint worn grain */}
-            <meshPhysicalMaterial {...goldMaterialProps} roughnessMap={grain} envMapIntensity={1.1} />
-          </mesh>
+          <FinishedMesh geometry={geometry} finish={finish} />
         </group>
       </group>
     </Float>
@@ -59,7 +62,7 @@ function SpinningShape({ type, speed, drag }) {
  * Fills its parent — give the parent a size.
  * Pauses rendering while scrolled off-screen.
  */
-export default function Shape3D({ type = "coin", speed = 0.6, className = "" }) {
+export default function Shape3D({ type = "coin", finish = "gold", speed = 0.6, scrollSpin = 0, className = "" }) {
   const { ref, inView } = useInView({ rootMargin: "200px" });
   const reducedMotion =
     typeof window !== "undefined" &&
@@ -111,7 +114,7 @@ export default function Shape3D({ type = "coin", speed = 0.6, className = "" }) 
         frameloop={inView ? "always" : "never"}
       >
         <directionalLight position={[-3, 4, 4]} intensity={1.5} color="#ffffff" />
-        <SpinningShape type={type} speed={reducedMotion ? 0 : speed} drag={drag} />
+        <SpinningShape type={type} finish={finish} speed={reducedMotion ? 0 : speed} drag={drag} scrollSpin={reducedMotion ? 0 : scrollSpin} />
         <Studio />
       </Canvas>
     </div>

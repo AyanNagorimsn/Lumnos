@@ -6,8 +6,10 @@
  *   - The card on the page is a real window: a deep wall with a rounded lip around the opening.
  *     Your mouse moves your eye, so the room shifts with true parallax and the window's sides
  *     open up on one side and close on the other.
- *   - The room is dark. The only light is the monitor and the torch you hold: it follows your
- *     cursor, is on from the moment the page loads and wanders slowly when you're away.
+ *   - The room is after hours. You hold a torch: it follows your cursor, is on from the moment
+ *     the page loads and wanders slowly when you're away. The fixtures work too: click the desk
+ *     lamp to switch it on and off, and the light switch for the office's ceiling light. The
+ *     cursor dot grows over anything you can click.
  *   - Clay-model style: matte warm greys, the brand gold, and the real project work on the
  *     monitor and the pinboard.
  */
@@ -20,7 +22,8 @@ import { EffectComposer, Bloom, Vignette, Noise, ToneMapping } from "@react-thre
 import { BlendFunction, ToneMappingMode } from "postprocessing";
 import { useInView } from "react-intersection-observer";
 import { useStudioEnvMap } from "../three/gold";
-import { Dust, LightRig, SCREEN_Z, WALL_Z, screenRect, useLightState } from "./lighting";
+import { Dust, LightRig, RoomLights, SCREEN_Z, WALL_Z, screenRect, useLightState, useSwitches } from "./lighting";
+import { cursor } from "../Cursor";
 import { cardOpening, roundedOpening } from "./windowShape";
 import {
   ArcLamp,
@@ -109,14 +112,58 @@ function WindowWall({ layout, frame, env }) {
 /* ------------------------------------------------------------------------------------------
  * Scene
  * ---------------------------------------------------------------------------------------- */
+/* ------------------------------------------------------------------------------------------
+ * Clicking things in the room. The window sits under the page's card art, which lets the mouse
+ * through, so the canvas never gets the events: hit-test the clickable objects from the page's
+ * own pointer events instead.
+ * ---------------------------------------------------------------------------------------- */
+function Clickables({ pointer, targets }) {
+  const { camera } = useThree();
+  const ray = useMemo(() => new THREE.Raycaster(), []);
+  const ndc = useMemo(() => new THREE.Vector2(), []);
+  useEffect(() => {
+    const hit = () => {
+      const p = pointer.current;
+      if (!p.active || !p.inside) return null;
+      ndc.set(p.x, p.y);
+      ray.setFromCamera(ndc, camera);
+      const objects = [...targets.current.keys()];
+      const first = ray.intersectObjects(objects, true)[0];
+      if (!first) return null;
+      for (let o = first.object; o; o = o.parent) if (targets.current.has(o)) return targets.current.get(o);
+      return null;
+    };
+    let hovering = false;
+    const onMove = () => {
+      const now = !!hit();
+      if (now !== hovering) cursor.hot = hovering = now;
+    };
+    const onClick = () => hit()?.();
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("click", onClick);
+      if (hovering) cursor.hot = false;
+    };
+  }, [camera, pointer, targets, ray, ndc]);
+  return null;
+}
+
 function Scene({ pointer, reducedMotion, frame }) {
   const { size } = useThree();
   const aspect = size.width / Math.max(size.height, 1);
   const layout = useMemo(() => layoutFor(aspect), [aspect >= 2.4, aspect >= 1.15]); // eslint-disable-line react-hooks/exhaustive-deps
   const light = useLightState();
+  const switches = useSwitches();
   const env = useStudioEnvMap();
   const m = useClayMaterials();
-  const ctx = useMemo(() => ({ light, env, m, reducedMotion }), [light, env, m, reducedMotion]);
+  // Objects you can click, mapped to what clicking does (props register themselves)
+  const targets = useRef(new Map());
+  const ctx = useMemo(
+    () => ({ light, env, m, reducedMotion, switches, targets }),
+    [light, env, m, reducedMotion, switches, targets]
+  );
 
   return (
     <StudioContext.Provider value={ctx}>
@@ -126,6 +173,8 @@ function Scene({ pointer, reducedMotion, frame }) {
       <directionalLight position={[-1.5, 8, 3]} intensity={0.22} color="#b9c0cc" />
 
       <LightRig pointer={pointer} light={light} reducedMotion={reducedMotion} layout={layout} intensity={layout.spot} />
+      <RoomLights light={light} switches={switches} />
+      <Clickables pointer={pointer} targets={targets} />
       <SoftShadows size={30} samples={10} focus={0} />
 
       <WindowWall layout={layout} frame={frame} env={env} />
@@ -164,7 +213,7 @@ export default function HeroStudio({ frame = "card" }) {
   const reducedMotion =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Track the pointer over the whole page; the torch follows when it's over (or near) the window
+  // Track the pointer over the whole page; the torch and your eye follow when it's over (or near) the window
   useEffect(() => {
     const onMove = (e) => {
       const el = box.current;
@@ -178,6 +227,8 @@ export default function HeroStudio({ frame = "card" }) {
         e.clientY < r.bottom + margin;
       const p = pointer.current;
       p.active = inside;
+      // strictly over the window (the margin is only for the parallax)
+      p.inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       if (inside) {
         p.x = THREE.MathUtils.clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
         p.y = THREE.MathUtils.clamp(-(((e.clientY - r.top) / r.height) * 2 - 1), -1, 1);

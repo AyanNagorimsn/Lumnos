@@ -6,6 +6,7 @@ import './globals.css';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import Cursor from './components/Cursor';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -27,9 +28,6 @@ const libreItalic = localFont({
 export const metadata: Metadata = {
   title: 'Lumnos',
   description: 'The ultimate web design studio.',
-  icons: {
-    icon: '/favicon.ico',
-  },
 };
 
 export default function RootLayout({
@@ -46,6 +44,7 @@ export default function RootLayout({
         {children}
 
         <Footer />
+        <Cursor />
       </body>
     </html>
   );

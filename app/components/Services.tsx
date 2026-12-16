@@ -66,7 +66,7 @@ export default function ServicesSection() {
         </div>
 
         <div className="w-1/5 aspect-square self-center lg:self-end hidden lg:block">
-          <Shape type="star" />
+          <Shape type="cutStar" finish="obsidian" />
         </div>
       </section>
     </section>

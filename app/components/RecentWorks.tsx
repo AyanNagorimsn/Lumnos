@@ -11,6 +11,7 @@ import acura from '@/public/images/work/acura.webp';
 import indesign from '@/public/images/work/indesign.webp';
 
 import { useInView } from 'framer-motion';
+import { asset } from '@/app/lib/asset';
 
 // A looping recording of the site being scrolled top to bottom. Plays only while on screen.
 function WorkVideo({ src, poster, className, title }: { src: string; poster: StaticImageData; className: string; title: string }) {
@@ -100,7 +101,7 @@ const RecentWorks = () => {
           py: "py-28",
           imgWidth: "w-64",
           imgSrc: mindset2learn,
-          video: "/videos/work/mindset2learn.mp4",
+          video: asset("/videos/work/mindset2learn.mp4"),
           meta: { kind: "EDUCATION", year: "2026" },
         },
         {
@@ -110,7 +111,7 @@ const RecentWorks = () => {
           py: "py-36",
           imgWidth: "w-96",
           imgSrc: joeMcdavid,
-          video: "/videos/work/joe-mcdavid.mp4",
+          video: asset("/videos/work/joe-mcdavid.mp4"),
           meta: { kind: "EDITORIAL", year: "" },
         },
       ],
@@ -125,7 +126,7 @@ const RecentWorks = () => {
           px: "px-24",
           py: "py-48",
           imgSrc: marksModpacks,
-          video: "/videos/work/marks-modpacks.mp4",
+          video: asset("/videos/work/marks-modpacks.mp4"),
           imgWidth: "w-[32rem]",
           meta: { kind: "GAMING", year: "2023–2026" },
         },
@@ -142,7 +143,7 @@ const RecentWorks = () => {
           py: "py-36",
           imgWidth: "w-96",
           imgSrc: acura,
-          video: "/videos/work/acura.mp4",
+          video: asset("/videos/work/acura.mp4"),
           meta: { kind: "REAL ESTATE", year: "" },
         },
         {
@@ -152,7 +153,7 @@ const RecentWorks = () => {
           py: "py-28",
           imgWidth: "w-64",
           imgSrc: indesign,
-          video: "/videos/work/indesign.mp4",
+          video: asset("/videos/work/indesign.mp4"),
           meta: { kind: "BRIDAL FASHION", year: "" },
         },
       ],

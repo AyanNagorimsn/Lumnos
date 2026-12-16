@@ -93,10 +93,138 @@ export function diamondGeometry() {
   );
 }
 
+// The same double cone cut into 8 flat facets, like a gem. Each facet catches the studio lights
+// as it turns, so you can see it spin (a smooth cone spinning on its own axis looks still).
+export function gemGeometry() {
+  const profile = [
+    [0, -1.25],
+    [0.86, -0.03],
+    [0.88, 0],
+    [0.86, 0.03],
+    [0, 1.25],
+  ];
+  const geo = new THREE.LatheGeometry(
+    profile.map(([x, y]) => new THREE.Vector2(x, y)),
+    8
+  ).toNonIndexed();
+  geo.computeVertexNormals(); // non-indexed: one normal per triangle = flat facets
+  return geo;
+}
+
+// A coin cut like a gem: a flat 12-sided face, bevelled facets down to a thin rim, both sides
+export function cutCoinGeometry() {
+  const profile = [
+    [0, -0.17],
+    [0.6, -0.17],
+    [0.93, -0.05],
+    [0.93, 0.05],
+    [0.6, 0.17],
+    [0, 0.17],
+  ];
+  const geo = new THREE.LatheGeometry(
+    profile.map(([x, y]) => new THREE.Vector2(x, y)),
+    12
+  ).toNonIndexed();
+  geo.rotateX(Math.PI / 2); // face the camera
+  geo.computeVertexNormals(); // flat facets
+  return geo;
+}
+
+// The 10-point star cut like a gem, to match the brilliant: every arm rises to a ridge, and all the
+// ridges meet at a point in the middle of each face. A thin band runs round the edge like a girdle.
+export function cutStarGeometry() {
+  const points = 10;
+  const outer = 1;
+  const inner = 0.6;
+  const band = 0.03; // half the girdle's thickness
+  const apex = 0.34; // how far the centre point stands out
+  const outline = Array.from({ length: points * 2 }, (_, i) => {
+    const r = i % 2 === 0 ? outer : inner;
+    const a = (i / (points * 2)) * Math.PI * 2 + Math.PI / 2;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  });
+  const front = outline.map(([x, y]) => new THREE.Vector3(x, y, band));
+  const back = outline.map(([x, y]) => new THREE.Vector3(x, y, -band));
+  const tipF = new THREE.Vector3(0, 0, apex);
+  const tipB = new THREE.Vector3(0, 0, -apex);
+  const pos = [];
+  const push = (...v) => v.forEach((q) => pos.push(q.x, q.y, q.z));
+  const n = outline.length;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    push(front[i], front[j], tipF); // front facets
+    push(back[j], back[i], tipB); // back facets
+    push(front[j], front[i], back[i]); // girdle band
+    push(front[j], back[i], back[j]);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// A round brilliant cut, the classic diamond: an octagonal table on top, star, bezel and upper
+// girdle facets on the crown, a thin girdle band, then the pavilion down to the point (57 facets).
+export function brilliantGeometry() {
+  const R = 1; // girdle radius
+  const ring = (n, r, y, offset = 0) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = ((i + offset) / n) * Math.PI * 2;
+      return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    });
+  const table = ring(8, 0.56, 0.34); // table corners
+  const crown = ring(8, 0.8, 0.2, 0.5); // star facet tips, between the table corners
+  const girdleTop = ring(16, R, 0.025);
+  const girdleBot = ring(16, R, -0.025);
+  const pavilion = ring(8, 0.42, -0.5); // lower girdle facet tips
+  const top = new THREE.Vector3(0, 0.34, 0);
+  const culet = new THREE.Vector3(0, -0.88, 0);
+
+  const pos = [];
+  const n = new THREE.Vector3();
+  const tri = (a, b, c) => {
+    // wind every facet outward (the cut is convex around the origin)
+    n.subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
+    const mid = a.clone().add(b).add(c);
+    if (n.dot(mid) < 0) [b, c] = [c, b];
+    pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  };
+  const quad = (a, b, c, d) => {
+    tri(a, b, c);
+    tri(a, c, d);
+  };
+  for (let k = 0; k < 8; k++) {
+    const k1 = (k + 1) % 8;
+    const km = (k + 7) % 8;
+    tri(top, table[k], table[k1]); // table
+    tri(table[k], table[k1], crown[k]); // star facets
+    quad(table[k], crown[km], girdleTop[2 * k], crown[k]); // bezel (kite) facets
+    tri(crown[k], girdleTop[2 * k], girdleTop[2 * k + 1]); // upper girdle facets
+    tri(crown[k], girdleTop[2 * k + 1], girdleTop[(2 * k + 2) % 16]);
+    tri(girdleBot[2 * k], girdleBot[2 * k + 1], pavilion[k]); // lower girdle facets
+    tri(girdleBot[2 * k + 1], girdleBot[(2 * k + 2) % 16], pavilion[k1]);
+    tri(girdleBot[2 * k + 1], pavilion[k], pavilion[k1]);
+    tri(pavilion[k], pavilion[k1], culet); // pavilion mains
+  }
+  for (let j = 0; j < 16; j++) {
+    const j1 = (j + 1) % 16;
+    quad(girdleTop[j], girdleTop[j1], girdleBot[j1], girdleBot[j]); // girdle band
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals(); // one normal per triangle = crisp flat facets
+  geo.translate(0, 0.27, 0); // centre it vertically
+  return geo;
+}
+
 export const SHAPES = {
   coin: { make: coinGeometry, tilt: [0.35, 0, -0.35], scale: 1.05 },
   star: { make: starGeometry, tilt: [-0.3, 0, 0.15], scale: 1 },
+  cutStar: { make: cutStarGeometry, tilt: [-0.3, 0, 0.15], scale: 1 },
   diamond: { make: diamondGeometry, tilt: [0.12, 0, 0.18], scale: 0.95 },
+  gem: { make: gemGeometry, tilt: [0.12, 0, 0.18], scale: 0.95 },
+  // tipped toward the viewer so you see the table and crown facets as it turns
+  brilliant: { make: brilliantGeometry, tilt: [0.32, 0, 0.1], scale: 0.95 },
 };
 
 // Subtle grain for the surface finish (like the worn texture in the original renders)

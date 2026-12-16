@@ -1,6 +1,7 @@
 "use client";
 
-// Flashlight, camera and dust for the hero studio.
+// Flashlight, camera and dust for the hero studio, plus the room's real fixtures: the desk lamp
+// (props.jsx) and the ceiling light on the wall switch (RoomLights below), both clickable.
 //
 // Camera: an off-axis ("window") projection. The card on the page is treated as a real window
 // pane at SCREEN_Z; the camera is your eye behind it. Moving the mouse moves your eye, so the
@@ -27,7 +28,15 @@ export function useLightState() {
     cosOuter: Math.cos(SPOT_ANGLE),
     cosInner: Math.cos(SPOT_ANGLE * (1 - SPOT_PENUMBRA * 0.85)),
     power: 1, // 0..1
+    room: 0, // ceiling light, 0..1
   });
+}
+
+export const LAMP_ANGLE = 0.58; // the desk lamp's beam: just its shade's mouth
+
+/* What's switched on. Clicks flip `lamp` / `floor` / `room`; fixtures fade their level towards it. */
+export function useSwitches() {
+  return useRef({ lamp: true, floor: false, room: false });
 }
 
 export function beamFactor(light, point, tmp) {
@@ -125,7 +134,8 @@ export function LightRig({ pointer, light, reducedMotion, layout, intensity = 12
     const L = light.current;
     L.pos.set(layout.lamp[0] + a.x * 0.3, layout.lamp[1] + (a.y - scr.cy) * 0.15, layout.lamp[2]);
     L.dir.copy(a).sub(L.pos).normalize();
-    L.power = 1;
+    // With the office lights on you don't need a torch: it goes out, and comes back with the dark
+    L.power = 1 - L.room;
 
     if (spot.current) {
       spot.current.position.copy(L.pos);
@@ -154,6 +164,52 @@ export function LightRig({ pointer, light, reducedMotion, layout, intensity = 12
   );
 }
 
+/* The office's ceiling light, on the wall switch: a warm overhead pool with soft shadows plus
+   general fill, fading up and down like a real fitting rather than snapping. */
+export function RoomLights({ light, switches }) {
+  const key = useRef();
+  const fill = useRef();
+  const hemi = useRef();
+  const target = useMemo(() => new THREE.Object3D(), []);
+  const { scene } = useThree();
+  useEffect(() => {
+    target.position.set(0.2, FLOOR_Y, WALL_Z + 0.9);
+    scene.add(target);
+    target.updateMatrixWorld();
+    return () => scene.remove(target);
+  }, [scene, target]);
+  useFrame((_, delta) => {
+    const L = light.current;
+    L.room = THREE.MathUtils.damp(L.room, switches.current.room ? 1 : 0, 5, Math.min(delta, 0.05));
+    const r = L.room;
+    if (key.current) key.current.intensity = 16 * r;
+    if (fill.current) fill.current.intensity = 0.55 * r;
+    if (hemi.current) hemi.current.intensity = 0.5 * r;
+  });
+  return (
+    <>
+      <spotLight
+        ref={key}
+        position={[0.2, FLOOR_Y + 3.1, WALL_Z + 1.7]}
+        target={target}
+        color={LIGHT_COLOR}
+        angle={1.05}
+        penumbra={1}
+        decay={2}
+        intensity={0}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+        shadow-camera-near={0.3}
+        shadow-camera-far={12}
+      />
+      <ambientLight ref={fill} intensity={0} color="#efe4d2" />
+      <hemisphereLight ref={hemi} intensity={0} color="#f6ecdc" groundColor="#3a322a" />
+    </>
+  );
+}
+
 /* Gold that flares up when the beam is on it */
 export function useBeamGold(light, env, base = 0.14, gain = 1.15) {
   const material = useMemo(() => {
@@ -171,7 +227,7 @@ export function useBeamGold(light, env, base = 0.14, gain = 1.15) {
     const lit = beamFactor(light.current, world, tmp);
     material.envMapIntensity = THREE.MathUtils.damp(
       material.envMapIntensity,
-      base + lit * gain,
+      base + lit * gain + light.current.room * 0.35,
       6,
       Math.min(delta, 0.05)
     );

@@ -44,8 +44,8 @@ body {
 
 /* Hero window: clips the 3D room to the card's notched shape */
 .hero-window-mask {
-  -webkit-mask: url("/images/heroCardMask.svg") center / 100% 100% no-repeat;
-  mask: url("/images/heroCardMask.svg") center / 100% 100% no-repeat;
+  -webkit-mask: url("../public/images/heroCardMask.svg") center / 100% 100% no-repeat;
+  mask: url("../public/images/heroCardMask.svg") center / 100% 100% no-repeat;
 }
 
 /* Trademark mark for the LUMNOS logo: small, aligned to the top of the capitals.
@@ -94,6 +94,12 @@ body {
 .glow-title:hover {
   --glow: 1;
   --base: rgb(150 150 142);
+}
+
+/* The gold light replaces the system cursor (mouse and trackpad only, see Cursor.tsx) */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
 }
 
 /* Scrollbar */

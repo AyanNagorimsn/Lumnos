@@ -10,9 +10,12 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox, useTexture } from "@react-three/drei";
-import { coinGeometry, diamondGeometry, starGeometry } from "../three/gold";
-import { WALL_Z, FLOOR_Y, useBeamGold } from "./lighting";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { brilliantGeometry, cutCoinGeometry, cutStarGeometry } from "../three/gold";
+import { edgeTubes } from "../three/finishes";
+import { WALL_Z, FLOOR_Y, LAMP_ANGLE, useBeamGold } from "./lighting";
 import { plasterTexture, posterTexture, stickyTexture, swatchTexture } from "./textures";
+import { asset } from "@/app/lib/asset";
 
 const W = WALL_Z;
 const F = FLOOR_Y;
@@ -24,6 +27,22 @@ const SH = { castShadow: true, receiveShadow: true };
  * ---------------------------------------------------------------------------------------- */
 export const StudioContext = createContext(null);
 const useStudio = () => useContext(StudioContext);
+
+/* Make an object clickable: returns a ref to put on it. `onClick` runs when it's clicked. */
+function useClickable(onClick) {
+  const { targets } = useStudio();
+  const ref = useRef();
+  const handler = useRef(onClick);
+  handler.current = onClick;
+  useEffect(() => {
+    const o = ref.current;
+    if (!o) return;
+    const run = () => handler.current();
+    targets.current.set(o, run);
+    return () => targets.current.delete(o);
+  }, [targets]);
+  return ref;
+}
 
 export function useClayMaterials() {
   const m = useMemo(() => {
@@ -127,6 +146,37 @@ function Gold({ children, base, gain, ...props }) {
   return (
     <group ref={ref} {...props}>
       {children(material)}
+    </group>
+  );
+}
+
+/* The site's shape style: glossy black, every facet edge picked out in gold (the gold flares in
+   the lamp's light like the other gold). `edge` is the line thickness in the shape's own units. */
+function CutGem({ geometry, edge = 0.03, ...props }) {
+  const { env, light } = useStudio();
+  const tubes = useMemo(() => edgeTubes(geometry, edge), [geometry, edge]);
+  useEffect(() => () => tubes.dispose(), [tubes]);
+  const black = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: "#0c0c0d",
+        roughness: 0.12,
+        metalness: 0.25,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+        envMap: env,
+        envMapIntensity: 0.6,
+      }),
+    [env]
+  );
+  useEffect(() => () => black.dispose(), [black]);
+  useFrame(() => (black.envMapIntensity = 0.6 + light.current.room * 0.6));
+  return (
+    <group {...props}>
+      <mesh geometry={geometry} material={black} castShadow receiveShadow />
+      <Gold base={0.3} gain={1.3}>
+        {(gold) => <mesh geometry={tubes} material={gold} />}
+      </Gold>
     </group>
   );
 }
@@ -242,16 +292,82 @@ function Mug({ position }) {
 }
 
 function DeskLamp({ position }) {
-  // An architect's lamp in gold: base, two arms with spring rods, a cone shade. It's switched off.
+  // An architect's lamp in gold: base, two arms with spring rods, a cone shade. Click it to
+  // switch it on and off. Like a real one, all the light leaves through the shade's mouth: a
+  // pool on the desk the shape of the opening, the inside of the shade glowing, and only a
+  // faint bounce off the desk onto the wall. Nothing lights up above or behind the shade.
+  const { switches, reducedMotion } = useStudio();
+  const level = useRef(1);
   const [x, y, z] = position;
   const p0 = [x, y + 0.03, z];
   const p1 = [x + 0.05, y + 0.38, z + 0.08];
   const p2 = [x + 0.25, y + 0.43, z + 0.2];
-  const head = useMemo(() => {
-    const dir = new THREE.Vector3(0.35, -1, 0.15).normalize();
-    return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-  }, []);
+  const dir = useMemo(() => new THREE.Vector3(0.35, -1, 0.15).normalize(), []);
+  const head = useMemo(
+    () => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir),
+    [dir]
+  );
+  const clickRef = useClickable(() => (switches.current.lamp = !switches.current.lamp));
+  const spot = useRef();
+  const bounce = useRef();
+  const bulb = useRef();
+  const inner = useRef();
+  const target = useMemo(() => new THREE.Object3D(), []);
+  // the bulb sits deep in the shade; the beam is the shade's own mouth seen from there
+  const bulbPos = useMemo(() => new THREE.Vector3(...p2).addScaledVector(dir, 0.035), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // where the beam lands on the desk: the light bounces softly from there
+  const pool = useMemo(() => {
+    const t = (y - bulbPos.y) / dir.y;
+    return bulbPos.clone().addScaledVector(dir, t).add(new THREE.Vector3(0, 0.04, 0));
+  }, [bulbPos, dir, y]);
+  useEffect(() => {
+    target.position.copy(bulbPos).addScaledVector(dir, 1);
+    target.updateMatrixWorld();
+  }, [target, bulbPos, dir]);
+  useFrame((_, delta) => {
+    const on = switches.current.lamp ? 1 : 0;
+    // Filament warm-up: quick on, a touch slower off
+    const v = (level.current = reducedMotion ? on : THREE.MathUtils.damp(level.current, on, on ? 9 : 6, Math.min(delta, 0.05)));
+    if (spot.current) spot.current.intensity = 6.5 * v;
+    if (bounce.current) bounce.current.intensity = 0.035 * v;
+    if (bulb.current) bulb.current.emissiveIntensity = 8 * v;
+    if (inner.current) inner.current.emissiveIntensity = 0.9 * v;
+  });
   return (
+    <group ref={clickRef}>
+      <spotLight
+        ref={spot}
+        position={bulbPos}
+        target={target}
+        color="#ffd9a0"
+        angle={LAMP_ANGLE}
+        penumbra={0.25}
+        decay={2}
+        intensity={0}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.01}
+        shadow-camera-near={0.02}
+        shadow-camera-far={4}
+      />
+      {/* faint bounce off the lit desk */}
+      <pointLight ref={bounce} position={pool} color="#ffd8a8" intensity={0} distance={1.2} decay={2} />
+      <mesh position={bulbPos}>
+        <sphereGeometry args={[0.016, 16, 12]} />
+        <meshStandardMaterial ref={bulb} color="#3a342b" emissive="#ffd59a" emissiveIntensity={0} />
+      </mesh>
+      {/* the inside of the shade, lit by the bulb (the outside stays gold) */}
+      <group position={p2} quaternion={head}>
+        <mesh position={[0, 0.06, 0]}>
+          <cylinderGeometry args={[0.062, 0.02, 0.118, 32, 1, true]} />
+          <meshStandardMaterial ref={inner} side={THREE.BackSide} color="#2a2216" emissive="#ffcf8a" emissiveIntensity={0} roughness={0.6} />
+        </mesh>
+      </group>
+      {/* a generous invisible hit area, so the thin lamp is easy to click */}
+      <mesh position={[x + 0.13, y + 0.25, z + 0.1]} visible={false}>
+        <boxGeometry args={[0.36, 0.5, 0.3]} />
+      </mesh>
     <Gold base={0.18} gain={1.1}>
       {(gold) => (
         <>
@@ -276,6 +392,7 @@ function DeskLamp({ position }) {
         </>
       )}
     </Gold>
+    </group>
   );
 }
 
@@ -324,19 +441,14 @@ function Sketchbook({ position }) {
 }
 
 function Paperweight({ position }) {
-  const geo = useMemo(diamondGeometry, []);
-  return (
-    <Gold base={0.2} gain={1.2} position={position}>
-      {(gold) => (
-        <mesh geometry={geo} material={gold} rotation={[0.2, 0.4, Math.PI / 2]} scale={0.045} castShadow />
-      )}
-    </Gold>
-  );
+  // A small brilliant-cut stone lying on the desk, like the Closing diamond
+  const geo = useMemo(brilliantGeometry, []);
+  return <CutGem geometry={geo} edge={0.035} position={[position[0], position[1] + 0.03, position[2]]} rotation={[0.25, 0.4, 0]} scale={0.05} />;
 }
 
 export function Desk() {
   const { m } = useStudio();
-  const screen = useTexture("/images/work/mindset2learn.webp");
+  const screen = useTexture(asset("/images/work/mindset2learn.webp"));
   const z = W + 0.47; // desk centre
   return (
     <group>
@@ -365,12 +477,12 @@ export function Desk() {
  * Pinboard above the desk: real project prints, gold pins, notes, a swatch card
  * ---------------------------------------------------------------------------------------- */
 const PRINTS = [
-  { src: "/images/work/joe-mcdavid.webp", x: -0.5, y: 0.135, r: 0.03 },
-  { src: "/images/work/mapalo.webp", x: -0.1, y: 0.145, r: -0.02 },
-  { src: "/images/work/genretrade.webp", x: 0.3, y: 0.13, r: 0.015 },
-  { src: "/images/work/epic-legion.webp", x: -0.44, y: -0.135, r: -0.025 },
-  { src: "/images/work/indesign.webp", x: -0.03, y: -0.13, r: 0.01 },
-  { src: "/images/work/acura.webp", x: 0.37, y: -0.14, r: -0.03 },
+  { src: asset("/images/work/joe-mcdavid.webp"), x: -0.5, y: 0.135, r: 0.03 },
+  { src: asset("/images/work/mapalo.webp"), x: -0.1, y: 0.145, r: -0.02 },
+  { src: asset("/images/work/genretrade.webp"), x: 0.3, y: 0.13, r: 0.015 },
+  { src: asset("/images/work/epic-legion.webp"), x: -0.44, y: -0.135, r: -0.025 },
+  { src: asset("/images/work/indesign.webp"), x: -0.03, y: -0.13, r: 0.01 },
+  { src: asset("/images/work/acura.webp"), x: 0.37, y: -0.14, r: -0.03 },
 ];
 const NOTES = [
   { lines: ["WEB", "DESIGN"], x: 0.64, y: 0.17, r: 0.06 },
@@ -514,38 +626,223 @@ export function Rug() {
 }
 
 /* ------------------------------------------------------------------------------------------
- * Plants: snake plant, leafy floor plant, a trailing pothos
+ * Plants: a fiddle-leaf fig, a snake plant and a trailing pothos.
+ * Leaves are real shapes (cupped, folded along the midrib, drooping at the tip), on stalks,
+ * on tapered stems, with a little colour variation leaf to leaf.
  * ---------------------------------------------------------------------------------------- */
-function Leaves({ items, material }) {
-  const ref = useRef();
-  useLayoutEffect(() => {
-    const o = new THREE.Object3D();
-    items.forEach((l, i) => {
-      o.position.set(...l.p);
-      o.quaternion.copy(l.q);
-      o.scale.set(...l.s);
-      o.updateMatrix();
-      ref.current.setMatrixAt(i, o.matrix);
-    });
-    ref.current.instanceMatrix.needsUpdate = true;
-  }, [items]);
-  return (
-    <instancedMesh ref={ref} args={[null, null, items.length]} material={material} castShadow receiveShadow>
-      <sphereGeometry args={[1, 12, 10]} />
-    </instancedMesh>
-  );
+
+// One leaf, base at the origin, pointing along +Y, top face towards +Z, 1 unit long and wide.
+//   shape: "fig" (widest past the middle), "heart" (widest near the base)
+function leafGeometry({ shape = "fig", fold = 0.22, droop = 0.28, wave = 0.025, segU = 16, segV = 8 } = {}) {
+  const pos = [];
+  const uv = [];
+  const idx = [];
+  for (let i = 0; i <= segU; i++) {
+    const u = i / segU;
+    const half =
+      shape === "heart"
+        ? 0.5 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.62)), 0.85)
+        : 0.5 * Math.pow(Math.sin(Math.PI * Math.pow(u, 1.25)), 0.8);
+    const y = u;
+    const zc = -droop * u * u; // the tip curls down and back
+    for (let j = 0; j <= segV; j++) {
+      const v = (j / segV) * 2 - 1;
+      const x = v * half;
+      const edgeWave = Math.sin(u * 19 + v * 2) * wave * Math.abs(v);
+      const z = zc + Math.abs(v) * half * fold + edgeWave; // V along the midrib, edges rising: cupped
+      pos.push(x, y, z);
+      uv.push(j / segV, u);
+    }
+  }
+  const row = segV + 1;
+  for (let i = 0; i < segU; i++)
+    for (let j = 0; j < segV; j++) {
+      const a = i * row + j;
+      idx.push(a, a + 1, a + row, a + 1, a + row + 1, a + row);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
 
-function Pot({ r, h, material }) {
+// A snake-plant blade: narrow at the base, widest low down, a long sharp tip, a curved channel
+// down the middle and a slight twist. 1 unit long, ~1 unit wide at its widest.
+function bladeGeometry({ twist = 0.5, segU = 22, segV = 6 } = {}) {
+  const pos = [];
+  const uv = [];
+  const idx = [];
+  for (let i = 0; i <= segU; i++) {
+    const u = i / segU;
+    let half = 0.5 * (0.55 + 0.45 * Math.sin((Math.PI / 2) * Math.min(u / 0.4, 1)));
+    if (u > 0.55) half *= Math.pow((1 - u) / 0.45, 0.75);
+    const a = twist * u;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    const lean = 0.08 * u * u; // a gentle outward curve
+    for (let j = 0; j <= segV; j++) {
+      const v = (j / segV) * 2 - 1;
+      const x0 = v * half;
+      const z0 = (1 - v * v) * half * 0.38; // channel
+      pos.push(x0 * ca - z0 * sa, u, x0 * sa + z0 * ca + lean);
+      uv.push(j / segV, u);
+    }
+  }
+  const row = segV + 1;
+  for (let i = 0; i < segU; i++)
+    for (let j = 0; j < segV; j++) {
+      const a = i * row + j;
+      idx.push(a, a + 1, a + row, a + 1, a + row + 1, a + row);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// Snake-plant markings: wavy cross-bands and pale yellow margins (grey-green, clay-toned)
+function bladeTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 512;
+  const g = c.getContext("2d");
+  g.fillStyle = "#6c7558";
+  g.fillRect(0, 0, 128, 512);
+  const rand = rng(91);
+  for (let y = 0; y < 512; y += 9 + rand() * 9) {
+    g.strokeStyle = rand() > 0.5 ? "rgba(52,60,44,0.55)" : "rgba(150,160,124,0.35)";
+    g.lineWidth = 2 + rand() * 4;
+    g.beginPath();
+    for (let x = 0; x <= 128; x += 8) {
+      const yy = y + Math.sin(x * 0.09 + y) * 4 + (x - 64) * (x - 64) * 0.0016;
+      x === 0 ? g.moveTo(x, yy) : g.lineTo(x, yy);
+    }
+    g.stroke();
+  }
+  // pale margins
+  const edge = (x0, x1) => {
+    const gr = g.createLinearGradient(x0, 0, x1, 0);
+    gr.addColorStop(0, "rgba(196,186,124,0.95)");
+    gr.addColorStop(1, "rgba(196,186,124,0)");
+    g.fillStyle = gr;
+    g.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), 512);
+  };
+  edge(0, 14);
+  edge(128, 114);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// Orientation for a leaf: `dir` = where it points, `up` = roughly where its top face looks
+const _bx = new THREE.Vector3();
+const _by = new THREE.Vector3();
+const _bz = new THREE.Vector3();
+function leafMatrix(pos, dir, up, scale) {
+  _by.copy(dir).normalize();
+  _bz.copy(up).addScaledVector(_by, -up.dot(_by)).normalize();
+  _bx.crossVectors(_by, _bz);
+  const mtx = new THREE.Matrix4().makeBasis(_bx, _by, _bz);
+  mtx.scale(new THREE.Vector3(...scale));
+  mtx.setPosition(pos);
+  return mtx;
+}
+
+// Same geometry many times: matrices (+ optional colours)
+// Thin two-sided leaves cast shadows but don't receive them (that speckles them)
+function Instances({ geometry, material, matrices, colors, castShadow = true, receiveShadow = true }) {
+  const ref = useRef();
+  useLayoutEffect(() => {
+    const c = new THREE.Color();
+    matrices.forEach((mtx, i) => {
+      ref.current.setMatrixAt(i, mtx);
+      if (colors) ref.current.setColorAt(i, c.set(colors[i]));
+    });
+    ref.current.instanceMatrix.needsUpdate = true;
+    if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
+  }, [matrices, colors]);
+  return <instancedMesh ref={ref} args={[geometry, material, matrices.length]} castShadow={castShadow} receiveShadow={receiveShadow} />;
+}
+
+// A stem that thins towards the tip
+function taperedTube(curve, r0, r1, tubular = 28, radial = 8) {
+  const g = new THREE.TubeGeometry(curve, tubular, 1, radial, false);
+  const p = g.attributes.position;
+  const c = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  for (let i = 0; i <= tubular; i++) {
+    const t = i / tubular;
+    curve.getPointAt(t, c);
+    const r = THREE.MathUtils.lerp(r0, r1, t);
+    for (let j = 0; j <= radial; j++) {
+      const k = i * (radial + 1) + j;
+      v.fromBufferAttribute(p, k).sub(c).multiplyScalar(r).add(c);
+      p.setXYZ(k, v.x, v.y, v.z);
+    }
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+// Leaf greens: older leaves darker, new growth lighter
+const LEAF_GREENS = ["#5c6550", "#66705a", "#717b63", "#7b846b", "#8a9475"];
+const leafGreen = (age, rand) =>
+  LEAF_GREENS[Math.min(LEAF_GREENS.length - 1, Math.max(0, Math.round(age * 3 + rand() * 1.6 - 0.3)))];
+
+function useLeafMaterial(map) {
+  const mat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#ffffff",
+        map: map ?? null,
+        roughness: 0.62,
+        side: THREE.DoubleSide,
+      }),
+    [map]
+  );
+  useEffect(() => () => mat.dispose(), [mat]);
+  return mat;
+}
+
+function Pot({ r, h, material, seed = 1 }) {
+  const pebbles = useMemo(() => {
+    const rand = rng(seed + 100);
+    return Array.from({ length: 9 }, () => {
+      const a = rand() * Math.PI * 2;
+      const d = Math.sqrt(rand()) * r * 0.8;
+      const s = 0.008 + rand() * 0.01;
+      return { p: [Math.cos(a) * d, h - 0.012 + s * 0.4, Math.sin(a) * d], s };
+    });
+  }, [r, h, seed]);
   return (
     <>
-      <mesh position={[0, h / 2, 0]} material={material} {...SH}>
-        <cylinderGeometry args={[r, r * 0.8, h, 28]} />
+      {/* saucer */}
+      <mesh position={[0, 0.008, 0]} material={material} {...SH}>
+        <cylinderGeometry args={[r * 0.98, r * 0.92, 0.016, 32]} />
       </mesh>
-      <mesh position={[0, h - 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[r * 0.95, 24]} />
+      {/* body, slightly tapered */}
+      <mesh position={[0, h / 2 + 0.012, 0]} material={material} {...SH}>
+        <cylinderGeometry args={[r * 0.96, r * 0.8, h - 0.024, 32]} />
+      </mesh>
+      {/* rolled rim */}
+      <mesh position={[0, h - 0.014, 0]} rotation={[Math.PI / 2, 0, 0]} material={material} {...SH}>
+        <torusGeometry args={[r * 0.97, 0.016, 10, 40]} />
+      </mesh>
+      {/* soil */}
+      <mesh position={[0, h - 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[r * 0.95, 28]} />
         <meshStandardMaterial color="#3a332b" roughness={1} />
       </mesh>
+      {pebbles.map((pb, i) => (
+        <mesh key={i} position={pb.p} scale={[pb.s, pb.s * 0.6, pb.s]} receiveShadow>
+          <sphereGeometry args={[1, 8, 6]} />
+          <meshStandardMaterial color={i % 3 ? "#5a534a" : "#7a7368"} roughness={0.9} />
+        </mesh>
+      ))}
     </>
   );
 }
@@ -553,23 +850,40 @@ function Pot({ r, h, material }) {
 export function SnakePlant({ position, seed = 3 }) {
   const { m } = useStudio();
   const potH = 0.34;
-  const leaves = useMemo(() => {
+  const tex = useMemo(bladeTexture, []);
+  useEffect(() => () => tex.dispose(), [tex]);
+  const leafMat = useLeafMaterial(tex);
+  const blades = useMemo(() => [bladeGeometry({ twist: 0.45 }), bladeGeometry({ twist: -0.6 })], []);
+  useEffect(() => () => blades.forEach((b) => b.dispose()), [blades]);
+
+  const sets = useMemo(() => {
     const rand = rng(seed);
-    const up = new THREE.Vector3(0, 1, 0);
-    return Array.from({ length: 13 }, (_, i) => {
-      const yaw = (i / 13) * Math.PI * 2 + rand() * 0.4;
-      const tilt = 0.06 + rand() * 0.28;
-      const h = 0.45 + rand() * 0.5;
-      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, yaw, 0, "YXZ"));
-      const axis = up.clone().applyQuaternion(q);
-      const base = new THREE.Vector3(Math.cos(yaw) * 0.04, potH - 0.02, Math.sin(yaw) * 0.04);
-      return { p: base.add(axis.multiplyScalar(h / 2)).toArray(), q, s: [0.032, h / 2, 0.009] };
-    });
+    const out = [[], []];
+    const cols = [[], []];
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const yaw = (i / n) * Math.PI * 2 * 2.3 + rand() * 0.5; // spiral, like a real clump
+      const outer = (i % 3) / 2; // 0 inner .. 1 outer
+      const h = (0.95 - outer * 0.38) * (0.82 + rand() * 0.3);
+      const lean = 0.05 + outer * 0.26 + rand() * 0.08;
+      const out3 = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
+      const dir = new THREE.Vector3(0, 1, 0).addScaledVector(out3, Math.sin(lean)).normalize();
+      const face = out3.clone().negate().add(new THREE.Vector3((rand() - 0.5) * 0.6, 0, (rand() - 0.5) * 0.6));
+      const base = new THREE.Vector3(Math.cos(yaw) * 0.035 * (1 + outer), potH - 0.02, Math.sin(yaw) * 0.035 * (1 + outer));
+      const w = 0.06 + rand() * 0.02;
+      const k = i % 2;
+      out[k].push(leafMatrix(base, dir, face, [w, h, w]));
+      cols[k].push(["#ffffff", "#f1f3ea", "#e4e8db"][Math.floor(rand() * 3)]);
+    }
+    return { out, cols };
   }, [seed]);
+
   return (
     <group position={position}>
-      <Pot r={0.15} h={potH} material={m.light} />
-      <Leaves items={leaves} material={m.sage} />
+      <Pot r={0.15} h={potH} material={m.light} seed={seed} />
+      {blades.map((g, k) => (
+        <Instances key={k} geometry={g} material={leafMat} matrices={sets.out[k]} colors={sets.cols[k]} receiveShadow={false} />
+      ))}
     </group>
   );
 }
@@ -577,51 +891,147 @@ export function SnakePlant({ position, seed = 3 }) {
 export function FloorPlant({ position, seed = 7 }) {
   const { m } = useStudio();
   const potH = 0.38;
-  const leaves = useMemo(() => {
+  const leafMat = useLeafMaterial();
+  const leafGeo = useMemo(() => leafGeometry({ shape: "fig" }), []);
+
+  const plant = useMemo(() => {
     const rand = rng(seed);
-    return Array.from({ length: 26 }, (_, i) => {
-      const t = i / 26;
-      const y = potH + 0.35 + t * 0.95 + rand() * 0.08;
-      const yaw = i * 2.4 + rand() * 0.5;
-      const reach = 0.08 + (1 - Math.abs(t - 0.5) * 1.4) * 0.16;
-      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.9 + rand() * 0.5, yaw, rand() * 0.4, "YXZ"));
-      const size = 0.07 + rand() * 0.035;
-      return { p: [Math.cos(yaw) * reach, y, Math.sin(yaw) * reach], q, s: [size * 0.8, size * 1.2, 0.008] };
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const trunk = new THREE.CatmullRomCurve3([
+      V(0, potH - 0.03, 0),
+      V(0.025, potH + 0.4, 0.01),
+      V(-0.025, potH + 0.82, -0.012),
+      V(0.012, potH + 1.12, 0.018),
+      V(0.035, potH + 1.36, 0.004),
+    ]);
+    const fork = (t, d1, d2) => {
+      const p = trunk.getPointAt(t);
+      return new THREE.CatmullRomCurve3([p, p.clone().add(d1), p.clone().add(d2)]);
+    };
+    const stems = [
+      { curve: trunk, r0: 0.017, r1: 0.006, from: 0.34, n: 15, scale: 1, yaw0: 0 },
+      { curve: fork(0.58, V(-0.1, 0.1, 0.05), V(-0.17, 0.3, 0.07)), r0: 0.008, r1: 0.004, from: 0.25, n: 6, scale: 0.85, yaw0: 1.3 },
+      { curve: fork(0.74, V(0.08, 0.09, -0.04), V(0.15, 0.26, -0.05)), r0: 0.007, r1: 0.004, from: 0.25, n: 5, scale: 0.8, yaw0: 2.7 },
+    ];
+
+    const leaves = [];
+    const colors = [];
+    const petioles = [];
+    const up = V(0, 1, 0);
+    for (const s of stems) {
+      for (let k = 0; k < s.n; k++) {
+        const t = s.from + (1 - s.from) * Math.pow(k / (s.n - 1), 0.9);
+        const p = s.curve.getPointAt(Math.min(t, 0.995));
+        const age = s === stems[0] ? (t - s.from) / (1 - s.from) : 0.6 + 0.4 * (k / (s.n - 1));
+        const yaw = s.yaw0 + k * 2.39996 + (rand() - 0.5) * 0.5; // golden angle
+        const out = V(Math.cos(yaw), 0, Math.sin(yaw));
+        const elev = 0.2 + age * 0.95 + (rand() - 0.5) * 0.25; // young leaves point up
+        const dir = out.clone().multiplyScalar(Math.cos(elev)).addScaledVector(up, Math.sin(elev));
+        const petLen = 0.025 + rand() * 0.02;
+        const base = p.clone().addScaledVector(dir, petLen);
+        const size = (0.27 - age * 0.13) * (0.85 + rand() * 0.3) * s.scale;
+        const face = up.clone().addScaledVector(out, -0.25 + (rand() - 0.5) * 0.3);
+        leaves.push(leafMatrix(base, dir, face, [size * (0.62 + rand() * 0.1), size, size]));
+        colors.push(leafGreen(age, rand));
+        petioles.push({ from: p, to: base });
+      }
+    }
+    // the newest leaf: rolled up at the very top
+    const tip = trunk.getPointAt(1);
+    leaves.push(leafMatrix(tip, V(0.05, 1, 0), V(0, 0, 1), [0.03, 0.11, 0.06]));
+    colors.push(LEAF_GREENS[4]);
+
+    const stemGeos = stems.map((s) => taperedTube(s.curve, s.r0, s.r1));
+    const petGeo = new THREE.CylinderGeometry(0.0035, 0.0045, 1, 6);
+    const petMats = petioles.map(({ from, to }) => {
+      const d = to.clone().sub(from);
+      const mtx = new THREE.Matrix4().compose(
+        from.clone().add(to).multiplyScalar(0.5),
+        new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize()),
+        new THREE.Vector3(1, d.length(), 1)
+      );
+      return mtx;
     });
+    return { leaves, colors, stemGeos, petGeo, petMats };
   }, [seed]);
+
+  useEffect(
+    () => () => {
+      leafGeo.dispose();
+      plant.stemGeos.forEach((g) => g.dispose());
+      plant.petGeo.dispose();
+    },
+    [leafGeo, plant]
+  );
+
   return (
     <group position={position}>
-      <Pot r={0.17} h={potH} material={m.darker} />
-      <Rod from={[0, potH, 0]} to={[0.02, potH + 1.25, 0.01]} r={0.012} material={m.dark} />
-      <Leaves items={leaves} material={m.sage} />
+      <Pot r={0.17} h={potH} material={m.darker} seed={seed} />
+      {plant.stemGeos.map((g, i) => (
+        <mesh key={i} geometry={g} material={m.dark} {...SH} />
+      ))}
+      <Instances geometry={plant.petGeo} material={m.dark} matrices={plant.petMats} castShadow={false} />
+      <Instances geometry={leafGeo} material={leafMat} matrices={plant.leaves} colors={plant.colors} receiveShadow={false} />
     </group>
   );
 }
 
 function TrailingPlant({ position, seed = 11 }) {
   const { m } = useStudio();
-  const leaves = useMemo(() => {
+  const leafMat = useLeafMaterial();
+  const leafGeo = useMemo(() => leafGeometry({ shape: "heart", fold: 0.12, droop: 0.12, wave: 0.01, segU: 10, segV: 6 }), []);
+
+  const plant = useMemo(() => {
     const rand = rng(seed);
-    const out = [];
-    // a few vines that spill forward over the shelf edge and hang down
-    for (let v = 0; v < 5; v++) {
-      const dx = (v - 2) * 0.05 + (rand() - 0.5) * 0.03;
-      const drop = 0.25 + rand() * 0.45;
-      for (let k = 0; k < 9; k++) {
-        const t = k / 8;
-        const z = Math.min(t * 0.5, 0.16) + 0.02;
-        const y = 0.14 - Math.max(0, t * 0.5 - 0.14) * (drop / 0.36) * 1.0;
-        const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.4 + rand() * 0.8, rand() * 6.28, rand() * 0.8));
-        const s = 0.026 + rand() * 0.012;
-        out.push({ p: [dx + (rand() - 0.5) * 0.03, y, z], q, s: [s, s * 0.8, 0.005] });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const vines = [];
+    const leaves = [];
+    const colors = [];
+    // Vines spill forward over the shelf edge and hang down the front
+    for (let v = 0; v < 6; v++) {
+      const dx = (v - 2.5) * 0.04 + (rand() - 0.5) * 0.03;
+      const drop = 0.18 + rand() * 0.5;
+      const curve = new THREE.CatmullRomCurve3([
+        V(dx * 0.3, 0.12, 0),
+        V(dx * 0.7, 0.15, 0.08),
+        V(dx, 0.1, 0.17),
+        V(dx * 1.1 + (rand() - 0.5) * 0.04, 0.1 - drop * 0.5, 0.2),
+        V(dx * 1.15 + (rand() - 0.5) * 0.06, 0.1 - drop, 0.19 + rand() * 0.03),
+      ]);
+      vines.push(taperedTube(curve, 0.0035, 0.002, 24, 5));
+      const n = 8 + Math.floor(rand() * 4);
+      for (let k = 0; k < n; k++) {
+        const t = 0.08 + (k / (n - 1)) * 0.9;
+        const p = curve.getPointAt(Math.min(t, 0.99));
+        const tan = curve.getTangentAt(Math.min(t, 0.99));
+        const side = k % 2 ? 1 : -1;
+        const sideways = V(tan.z, 0, -tan.x).normalize().multiplyScalar(side);
+        // leaves hang off the vine, facing out into the room
+        const dir = sideways.clone().multiplyScalar(0.7).add(V(0, -0.55, 0.25));
+        const face = V(0, 0.25, 1).addScaledVector(sideways, 0.2);
+        const s = (0.045 + rand() * 0.02) * (1 - t * 0.35);
+        leaves.push(leafMatrix(p, dir, face, [s * 0.9, s, s]));
+        colors.push(leafGreen(0.55 + rand() * 0.4, rand));
       }
     }
-    return out;
+    return { vines, leaves, colors };
   }, [seed]);
+
+  useEffect(
+    () => () => {
+      leafGeo.dispose();
+      plant.vines.forEach((g) => g.dispose());
+    },
+    [leafGeo, plant]
+  );
+
   return (
     <group position={position}>
-      <Pot r={0.075} h={0.13} material={m.light} />
-      <Leaves items={leaves} material={m.sage} />
+      <Pot r={0.075} h={0.13} material={m.light} seed={seed} />
+      {plant.vines.map((g, i) => (
+        <mesh key={i} geometry={g} material={m.sage} castShadow />
+      ))}
+      <Instances geometry={leafGeo} material={leafMat} matrices={plant.leaves} colors={plant.colors} receiveShadow={false} />
     </group>
   );
 }
@@ -638,7 +1048,7 @@ function bookRow(rand, x0, x1, y, z, out, { lean = true } = {}) {
     const h = 0.2 + rand() * 0.13;
     const d = 0.19 + rand() * 0.06;
     if (x + w > x1) break;
-    out.push({ p: [x + w / 2, y + h / 2, z + (0.25 - d) / 2 - 0.02], r: 0, s: [w, h, d], c: BOOK_COLOURS[Math.floor(rand() * BOOK_COLOURS.length)] });
+    out.push({ p: [x + w / 2, y + h / 2, z + (0.25 - d) / 2 - 0.02], r: 0, s: [w, h, d], c: BOOK_COLOURS[Math.floor(rand() * BOOK_COLOURS.length)], kind: rand() });
     x += w + 0.002;
   }
   if (lean && out.length) {
@@ -655,33 +1065,112 @@ function bookStack(rand, x, y, z, n, out) {
   let yy = y;
   for (let i = 0; i < n; i++) {
     const t = 0.025 + rand() * 0.02;
-    out.push({ p: [x + (rand() - 0.5) * 0.02, yy + t / 2, z], r: 0, s: [0.24 - i * 0.012, t, 0.17], c: BOOK_COLOURS[Math.floor(rand() * BOOK_COLOURS.length)], flat: rand() * 0.2 });
+    out.push({ p: [x + (rand() - 0.5) * 0.02, yy + t / 2, z], r: 0, s: [0.24 - i * 0.012, t, 0.17], c: BOOK_COLOURS[Math.floor(rand() * BOOK_COLOURS.length)], flat: rand() * 0.2, kind: rand() });
     yy += t;
   }
   return yy;
 }
 
+// Each book: a softly rounded body, the pages showing on top, and on hardcovers two bands across
+// the spine near the ends; some have a title label.
 function Books({ books }) {
   const { m } = useStudio();
-  const ref = useRef();
-  useLayoutEffect(() => {
-    const o = new THREE.Object3D();
-    const c = new THREE.Color();
-    books.forEach((b, i) => {
-      o.position.set(...b.p);
-      o.rotation.set(0, b.flat ?? 0, b.r);
-      o.scale.set(...b.s);
-      o.updateMatrix();
-      ref.current.setMatrixAt(i, o.matrix);
-      ref.current.setColorAt(i, c.set(b.c));
-    });
-    ref.current.instanceMatrix.needsUpdate = true;
-    if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
+  const geos = useMemo(() => ({ body: new RoundedBoxGeometry(1, 1, 1, 2, 0.08), box: new THREE.BoxGeometry(1, 1, 1) }), []);
+  const paper = useMemo(() => new THREE.MeshStandardMaterial({ color: "#e6e0d3", roughness: 0.95 }), []);
+  useEffect(
+    () => () => {
+      geos.body.dispose();
+      geos.box.dispose();
+      paper.dispose();
+    },
+    [geos, paper]
+  );
+
+  const parts = useMemo(() => {
+    const body = [];
+    const bodyC = [];
+    const pages = [];
+    const bands = [];
+    const bandC = [];
+    const tmpC = new THREE.Color();
+    const mtx = (b) => new THREE.Matrix4().compose(new THREE.Vector3(...b.p), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, b.flat ?? 0, b.r)), new THREE.Vector3(1, 1, 1));
+    // a detail at `local` (metres, in the book's frame) with size `size`
+    const detail = (base, local, size) => base.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(...local), new THREE.Quaternion(), new THREE.Vector3(...size)));
+
+    for (const b of books) {
+      const [w, h, d] = b.s;
+      const base = mtx(b);
+      body.push(detail(base, [0, 0, 0], [w, h, d]));
+      bodyC.push(b.c);
+      const flat = b.flat !== undefined;
+      // pages: the top edge (standing) or the side edge (lying flat), inset by the covers
+      if (!flat) pages.push(detail(base, [0, h / 2 + 0.0005, -0.004], [w * 0.8, 0.002, d * 0.93]));
+      else pages.push(detail(base, [0, h / 2 + 0.0005, -0.004], [w * 0.95, 0.002, d * 0.93]));
+      const front = d / 2 + 0.0012;
+      const shade = tmpC.set(b.c).getHSL({ h: 0, s: 0, l: 0 });
+      const bandCol = b.kind > 0.82 ? "#c2a25c" : new THREE.Color().setHSL(shade.h, shade.s, Math.max(shade.l - 0.14, 0.12)).getStyle();
+      if (b.kind > 0.35) {
+        // hardcover bands near both ends of the spine
+        if (!flat) {
+          for (const sgn of [-1, 1]) bands.push(detail(base, [0, sgn * h * 0.36, front], [w * 1.001, 0.006, 0.002]));
+        } else {
+          for (const sgn of [-1, 1]) bands.push(detail(base, [sgn * w * 0.38, 0, front], [0.006, h * 1.001, 0.002]));
+        }
+        bandC.push(bandCol, bandCol);
+      }
+      if (b.kind > 0.6 && !flat && w > 0.03) {
+        // title label
+        bands.push(detail(base, [0, h * 0.12, front], [w * 0.62, h * 0.16, 0.002]));
+        bandC.push(b.kind > 0.85 ? "#d8d2c5" : new THREE.Color(b.c).offsetHSL(0, 0, 0.12).getStyle());
+      }
+    }
+    return { body, bodyC, pages, bands, bandC };
   }, [books]);
+
   return (
-    <instancedMesh ref={ref} args={[null, null, books.length]} material={m.white} castShadow receiveShadow>
-      <boxGeometry args={[1, 1, 1]} />
-    </instancedMesh>
+    <>
+      <Instances geometry={geos.body} material={m.white} matrices={parts.body} colors={parts.bodyC} />
+      <Instances geometry={geos.box} material={paper} matrices={parts.pages} castShadow={false} />
+      <Instances geometry={geos.box} material={m.white} matrices={parts.bands} colors={parts.bandC} castShadow={false} />
+    </>
+  );
+}
+
+// An L-shaped metal bookend
+function Bookend({ position, flip = false }) {
+  const { m } = useStudio();
+  const s = flip ? -1 : 1;
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.003, 0]} material={m.darker} {...SH}>
+        <boxGeometry args={[0.09, 0.006, 0.11]} />
+      </mesh>
+      <mesh position={[s * -0.042, 0.075, 0]} material={m.darker} {...SH}>
+        <boxGeometry args={[0.006, 0.15, 0.11]} />
+      </mesh>
+    </group>
+  );
+}
+
+// A small framed photo leaning against the wall at the back of a shelf
+function LeaningFrame({ position }) {
+  const { m } = useStudio();
+  return (
+    <group position={position} rotation={[-0.12, 0.08, 0]}>
+      <RoundedBox args={[0.16, 0.2, 0.012]} radius={0.003} smoothness={2} position={[0, 0.1, 0]} material={m.darker} {...SH} />
+      <mesh position={[0, 0.1, 0.0065]} material={m.paper}>
+        <planeGeometry args={[0.12, 0.16]} />
+      </mesh>
+      {/* a little landscape in the photo */}
+      <mesh position={[0, 0.07, 0.007]}>
+        <planeGeometry args={[0.12, 0.07]} />
+        <meshStandardMaterial color="#8d8a7f" roughness={1} />
+      </mesh>
+      <mesh position={[0.025, 0.125, 0.0072]}>
+        <circleGeometry args={[0.012, 16]} />
+        <meshStandardMaterial color="#c9b37a" roughness={1} />
+      </mesh>
+    </group>
   );
 }
 
@@ -697,13 +1186,11 @@ function Vase({ position, scale = 1, material }) {
 
 function CoinAward({ position }) {
   const { m } = useStudio();
-  const geo = useMemo(coinGeometry, []);
+  const geo = useMemo(cutCoinGeometry, []);
   return (
     <group position={position}>
       <RoundedBox args={[0.16, 0.05, 0.1]} radius={0.008} smoothness={2} position={[0, 0.025, 0]} material={m.darker} {...SH} />
-      <Gold base={0.22} gain={1.3} position={[0, 0.05 + 0.115, 0]}>
-        {(gold) => <mesh geometry={geo} material={gold} scale={0.11} rotation={[0, 0.35, 0]} castShadow />}
-      </Gold>
+      <CutGem geometry={geo} edge={0.022} position={[0, 0.05 + 0.115, 0]} scale={0.11} rotation={[0, 0.35, 0]} />
     </group>
   );
 }
@@ -740,6 +1227,9 @@ export function Shelf({ x = -2.35 }) {
         <RoundedBox key={ly} args={[width - 0.06, 0.03, depth - 0.01]} radius={0.005} smoothness={2} position={[x, F + ly, z]} material={m.shelf} {...SH} />
       ))}
       <Books books={books} />
+      <Bookend position={[x + 0.15 + 0.045, F + levels[0] + 0.015, z - 0.02]} />
+      <Bookend position={[x - 0.12 - 0.045, F + levels[2] + 0.015, z - 0.02]} flip />
+      <LeaningFrame position={[x + 0.03, F + levels[1] + 0.015, z - depth / 2 + 0.05]} />
       {/* storage box on the bottom shelf */}
       <RoundedBox args={[0.3, 0.24, 0.27]} radius={0.01} smoothness={2} position={[x + 0.33, F + levels[0] + 0.135, z]} material={m.light} {...SH} />
       <CoinAward position={[x + 0.24, F + levels[1] + 0.015, z]} />
@@ -759,20 +1249,16 @@ export function Shelf({ x = -2.35 }) {
  * ---------------------------------------------------------------------------------------- */
 function Star({ position }) {
   const { reducedMotion } = useStudio();
-  const geo = useMemo(starGeometry, []);
+  const geo = useMemo(cutStarGeometry, []);
   const spin = useRef();
   useFrame((_, d) => {
     if (spin.current) spin.current.rotation.y += Math.min(d, 0.05) * (reducedMotion ? 0.05 : 0.25);
   });
   return (
     <group position={position}>
-      <Gold base={0.2} gain={1.3} position={[0, 0.11, 0]}>
-        {(gold) => (
-          <group ref={spin}>
-            <mesh geometry={geo} material={gold} scale={0.075} castShadow />
-          </group>
-        )}
-      </Gold>
+      <group position={[0, 0.11, 0]} ref={spin}>
+        <CutGem geometry={geo} edge={0.03} scale={0.075} />
+      </group>
       <Rod from={[0, 0.02, 0]} to={[0, 0.04, 0]} r={0.004} />
       <mesh position={[0, 0.01, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.035, 0.04, 0.02, 24]} />
@@ -846,7 +1332,7 @@ export function Poster({ x = 2.55, y = F + 1.42 }) {
 /* ------------------------------------------------------------------------------------------
  * Small wall details: a clock that shows the real time, a light switch, an arc floor lamp
  * ---------------------------------------------------------------------------------------- */
-export function Clock({ position = [1.3, F + 1.95, W] }) {
+export function Clock({ position = [1.3, F + 1.72, W] }) {
   const { m } = useStudio();
   const hour = useRef();
   const minute = useRef();
@@ -902,18 +1388,55 @@ export function Clock({ position = [1.3, F + 1.95, W] }) {
 }
 
 export function LightSwitch({ position = [1.12, F + 1.1, W] }) {
-  const { m } = useStudio();
+  // The office's ceiling light. Click to flip the rocker; the room fades up (RoomLights).
+  const { m, switches } = useStudio();
+  const rocker = useRef();
+  const clickRef = useClickable(() => (switches.current.room = !switches.current.room));
+  useFrame((_, delta) => {
+    if (!rocker.current) return;
+    const want = switches.current.room ? -0.25 : 0.25; // top pressed in = on
+    rocker.current.rotation.x = THREE.MathUtils.damp(rocker.current.rotation.x, want, 25, Math.min(delta, 0.05));
+  });
   return (
-    <group position={position}>
+    <group position={position} ref={clickRef}>
       <RoundedBox args={[0.075, 0.115, 0.01]} radius={0.004} smoothness={2} position={[0, 0, 0.005]} material={m.light} {...SH} />
-      <RoundedBox args={[0.02, 0.035, 0.012]} radius={0.004} smoothness={2} position={[0, -0.006, 0.014]} rotation={[0.25, 0, 0]} material={m.light} castShadow />
+      <group ref={rocker} position={[0, 0, 0.014]} rotation={[0.25, 0, 0]}>
+        <RoundedBox args={[0.02, 0.035, 0.012]} radius={0.004} smoothness={2} material={m.light} castShadow />
+      </group>
+      {/* bigger invisible hit area: the real switch is only a few pixels across */}
+      <mesh position={[0, 0, 0.02]} visible={false}>
+        <boxGeometry args={[0.2, 0.26, 0.04]} />
+      </mesh>
     </group>
   );
 }
 
 export function ArcLamp({ base = [-3.72, F, W + 0.5], reach = 0.55 }) {
-  const { m } = useStudio();
+  // Floor lamp in the corner. Click it: light pours down out of the dome shade into a soft pool
+  // on the floor, catching the shelf and the plant; the inside of the shade glows.
+  const { m, switches, reducedMotion } = useStudio();
   const [bx, by, bz] = base;
+  const shadePos = useMemo(() => new THREE.Vector3(bx + reach, by + 1.72, bz + 0.14), [bx, by, bz, reach]);
+  const bulbPos = useMemo(() => shadePos.clone().add(new THREE.Vector3(0, 0.06, 0)), [shadePos]);
+  const target = useMemo(() => new THREE.Object3D(), []);
+  useEffect(() => {
+    target.position.set(shadePos.x + 0.15, F, shadePos.z + 0.1);
+    target.updateMatrixWorld();
+  }, [target, shadePos]);
+  const level = useRef(0);
+  const spot = useRef();
+  const bounce = useRef();
+  const bulb = useRef();
+  const inner = useRef();
+  const clickRef = useClickable(() => (switches.current.floor = !switches.current.floor));
+  useFrame((_, delta) => {
+    const on = switches.current.floor ? 1 : 0;
+    const v = (level.current = reducedMotion ? on : THREE.MathUtils.damp(level.current, on, on ? 9 : 6, Math.min(delta, 0.05)));
+    if (spot.current) spot.current.intensity = 6 * v;
+    if (bounce.current) bounce.current.intensity = 0.08 * v;
+    if (bulb.current) bulb.current.emissiveIntensity = 8 * v;
+    if (inner.current) inner.current.emissiveIntensity = 0.8 * v;
+  });
   const tube = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(bx, by + 0.04, bz),
@@ -929,13 +1452,43 @@ export function ArcLamp({ base = [-3.72, F, W + 0.5], reach = 0.55 }) {
     []
   );
   return (
-    <group>
+    <group ref={clickRef}>
       <mesh position={[bx, by + 0.02, bz]} material={m.darker} {...SH}>
         <cylinderGeometry args={[0.16, 0.17, 0.04, 40]} />
       </mesh>
       <mesh geometry={tube} material={m.dark} castShadow />
-      <mesh geometry={shade} position={[bx + reach, by + 1.72, bz + 0.14]} castShadow receiveShadow>
-        <meshStandardMaterial color="#5d5953" roughness={0.55} side={THREE.DoubleSide} />
+      <mesh geometry={shade} position={shadePos} castShadow receiveShadow>
+        <meshStandardMaterial color="#5d5953" roughness={0.55} side={THREE.FrontSide} />
+      </mesh>
+      {/* inside of the dome, lit by the bulb */}
+      <mesh geometry={shade} position={shadePos} scale={0.985}>
+        <meshStandardMaterial ref={inner} color="#2a2318" emissive="#ffcf8a" emissiveIntensity={0} roughness={0.7} side={THREE.BackSide} />
+      </mesh>
+      <mesh position={bulbPos}>
+        <sphereGeometry args={[0.03, 16, 12]} />
+        <meshStandardMaterial ref={bulb} color="#3a342b" emissive="#ffd59a" emissiveIntensity={0} />
+      </mesh>
+      <spotLight
+        ref={spot}
+        position={bulbPos}
+        target={target}
+        color="#ffd9a0"
+        angle={1.0}
+        penumbra={0.6}
+        decay={2}
+        intensity={0}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.02}
+        shadow-camera-near={0.05}
+        shadow-camera-far={5}
+      />
+      {/* soft bounce off the lit floor */}
+      <pointLight ref={bounce} position={[shadePos.x + 0.1, F + 0.1, shadePos.z + 0.1]} color="#ffd8a8" intensity={0} distance={2} decay={2} />
+      {/* easy-to-hit area round the shade and pole */}
+      <mesh position={[bx + reach * 0.5, by + 1.1, bz + 0.1]} visible={false}>
+        <boxGeometry args={[reach + 0.5, 2.2, 0.5]} />
       </mesh>
     </group>
   );
