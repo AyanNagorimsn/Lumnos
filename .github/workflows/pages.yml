@@ -27,7 +27,17 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Export static site
-        run: npm run build
+        # If the build fails, post the end of its output as an error on the run, so the reason is
+        # readable without opening the full log
+        run: |
+          set +e
+          npm run build 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          if [ $status -ne 0 ]; then
+            msg=$(grep -v '^    at ' build.log | tail -60 | sed -e 's/%/%25/g' -e 's/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=Build failed::$msg"
+          fi
+          exit $status
         env:
           GITHUB_PAGES: 'true'
       - run: touch out/.nojekyll # let Pages serve the _next folder
