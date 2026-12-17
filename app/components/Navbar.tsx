@@ -78,7 +78,7 @@ export default function Navbar() {
             <Fragment key={index}>
               <Link
                 href={v.link}
-                className={`uppercase font-semibold transition-opacity duration-500 lg:text-lg 2xl:text-xl 3xl:text-2xl ${
+                className={`type-label transition-opacity duration-500 lg:text-lg 2xl:text-xl 3xl:text-2xl ${
                   hoveredIndex !== null && hoveredIndex !== index ? 'opacity-50' : 'opacity-100'
                 }`}
                 onMouseEnter={() => setHoveredIndex(index)}
@@ -101,7 +101,7 @@ export default function Navbar() {
         </div>
 
         {/* Logo */}
-        <h1 className="font-display text-2xl lg:text-3xl 2xl:text-4xl 3xl:text-5xl">
+        <h1 className="type-mark text-2xl lg:text-3xl 2xl:text-4xl 3xl:text-5xl">
           LUMNOS<span className="tm">TM</span>
         </h1>
       </nav>
@@ -118,7 +118,7 @@ export default function Navbar() {
               <Link
                 key={index}
                 href={v.link}
-                className={`block uppercase font-display font-normal text-7xl text-[#F3F1EA] transition-opacity duration-300 ${
+                className={`block uppercase type-headline text-7xl text-[#F3F1EA] transition-opacity duration-300 ${
                   hoveredIndex !== null && hoveredIndex !== index ? 'opacity-50' : 'opacity-100'
                 }`}
                 onMouseEnter={() => setHoveredIndex(index)}

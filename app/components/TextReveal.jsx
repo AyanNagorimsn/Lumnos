@@ -16,7 +16,7 @@ import { useScroll, motion, useTransform, useSpring } from "framer-motion";
 import { cursor } from "./Cursor";
 
 const SECTION =
-  "relative font-futura flex h-[70vh] lg:h-screen mt-[20vh] lg:mt-[35vh] items-center font-semibold justify-center text-2xl lg:text-3xl xl:text-4xl 2xl:text-5xl 3xl:text-6xl 4xl:text-7xl";
+  "relative type-headline flex h-[70vh] lg:h-screen mt-[20vh] lg:mt-[35vh] items-center justify-center text-2xl lg:text-3xl xl:text-4xl 2xl:text-5xl 3xl:text-6xl 4xl:text-7xl";
 const PARA = "mx-auto flex w-full px-4 lg:px-0 lg:w-[75vw] flex-wrap";
 
 const toWords = (message) => message.toUpperCase().split(" ");

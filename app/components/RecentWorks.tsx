@@ -165,11 +165,11 @@ const RecentWorks = () => {
     <section className="mx-4 xs:mx-8">
       <div
         style={{ height: `${containerHeight}px` }}
-        className="mt-32 sticky top-[calc(var(--nav-h,5rem)+0.75rem)] w-full mx-auto overflow-x-hidden no-scrollbar"
+        className="mt-[22vh] lg:mt-[32vh] sticky top-[calc(var(--nav-h,5rem)+0.75rem)] w-full mx-auto overflow-x-hidden no-scrollbar"
         ref={containerRef}
       >
         <span
-          className="absolute tracking-wide text-[10vw] select-none z-20 pointer-events-auto leading-none top-0 left-0 font-display text-center whitespace-nowrap text-primary"
+          className="absolute text-[10vw] select-none z-20 pointer-events-auto top-0 left-0 type-mark text-center whitespace-nowrap text-primary"
           ref={textRef}
         >
           RECENT WORKS
@@ -184,7 +184,7 @@ const RecentWorks = () => {
                 <div
                   className={`relative bg-[#F3F1EA] ${article.px} ${article.py}`}
                 >
-                  <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl font-semibold text-black">
+                  <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl type-label text-black">
                     {article.title}
                   </h1>
                   {'video' in article && article.video ? (
@@ -203,7 +203,7 @@ const RecentWorks = () => {
                   )}
                 </div>
 
-                <div className="flex font-semibold justify-between">
+                <div className="flex type-label justify-between">
                   <h2>{article.meta.kind}</h2>
                   <h2>{article.meta.year}</h2>
                 </div>

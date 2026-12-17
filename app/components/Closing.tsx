@@ -55,8 +55,8 @@ const Closing = () => {
 
       <div className="flex justify-between lg:mx-auto lg:max-w-[80%] flex-col lg:flex-row w-full lg:items-center items-start lg:min-h-screen">
         <RiseLines
-          className="text-[#F3F1EA] flex flex-col gap-1 lg:gap-2 leading-[1.05] text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-display font-semibold tracking-tight mb-6 lg:mb-0"
-          lines={['Designing', 'brilliance,', 'illuminating', <i key="b" className="text-primary font-thin tracking-normal">brands.</i>]}
+          className="text-[#F3F1EA] flex flex-col gap-1 lg:gap-2 type-headline text-5xl sm:text-6xl lg:text-7xl xl:text-8xl mb-6 lg:mb-0"
+          lines={['Designing', 'brilliance,', 'illuminating', <i key="b" className="type-accent">brands.</i>]}
         />
 
         {/* Space for the crystal beside the headline (on small screens it sits here) */}
@@ -68,14 +68,14 @@ const Closing = () => {
       <div className="flex mx-auto w-full lg:max-w-[80%] mt-0 lg:mt-20">
         <div className="hidden lg:block lg:w-1/2"></div>
         <div className="w-full lg:w-1/2">
-          <p className="text-[#F3F1EABB]  text-xl md:text-2xl lg:text-32xl xl:text-4xl mt-16">
+          <p className="type-body text-xl md:text-2xl lg:text-3xl xl:text-4xl !leading-[1.4] mt-16">
             Our team of visionary designers and strategists works collaboratively to transform ideas
             into engaging digital realities. We value creativity, functionality, and innovation in
             every project we undertake.
           </p>
 
-          <button className="my-12 flex items-center gap-1 md:gap-4 lg:my-20 xl:my-30 2xl:my-40 font-display text-[4vw] lg:text-[3.4vw] tracking-wide">
-            LEARN MORE <FaArrowRight className="inline-block size-5 md:size-8 lg:size-10" />
+          <button className="my-12 flex items-center gap-1 md:gap-4 lg:my-20 xl:my-30 2xl:my-40 type-tagline text-[#F3F1EA] text-[6vw] lg:text-[3.4vw]">
+            Learn <i className="type-accent">more</i> <FaArrowRight className="inline-block size-5 md:size-8 lg:size-10 text-primary" />
           </button>
         </div>
       </div>

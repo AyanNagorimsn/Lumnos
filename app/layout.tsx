@@ -29,9 +29,16 @@ const libreItalic = localFont({
   variable: '--font-serif'
 });
 
+const description =
+  'Lumnos is a design studio for bold brands: UI/UX, branding, 3D and web development, crafted in black and gold.';
+
 export const metadata: Metadata = {
-  title: 'Lumnos',
-  description: 'The ultimate web design studio.',
+  // where the site lives, so link previews get a full address for the image
+  metadataBase: new URL('https://epiclegionstudio.github.io'),
+  title: 'Lumnos · Design Studio',
+  description,
+  openGraph: { title: 'Lumnos · Design Studio', description, type: 'website', siteName: 'Lumnos' },
+  twitter: { card: 'summary_large_image', title: 'Lumnos · Design Studio', description },
 };
 
 export default function RootLayout({

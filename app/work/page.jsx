@@ -51,19 +51,19 @@ export default function Work() {
     <section className="flex relative z-20 bg-black flex-col pt-10 lg:pt-0 pb-[18rem] md:pb-[55vh] rounded-b-3xl lg:rounded-b-[40px]">
       <div className="flex flex-grow px-4 xs:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
         <Rise duration={1500}>
-          <h1 className="relative leading-none select-none font-display tracking-tight lg:mt-10 text-[18vw] lg:text-[14vw]">
+          <h1 className="relative leading-none select-none type-mark lg:mt-10 text-[18vw] lg:text-[14vw]">
             WORK
           </h1>
         </Rise>
 
         <RiseLines
           delay={350}
-          className="lg:mb-[1.5%] text-end xl:text-3xl lg:whitespace-nowrap lg:text-2xl text-lg sm:text-2xl lg:w-[unset] w-full font-display font-medium"
+          className="lg:mb-[1.5%] text-end xl:text-3xl lg:whitespace-nowrap lg:text-2xl text-lg sm:text-2xl lg:w-[unset] w-full type-tagline"
           lines={[
             'Explore how we’ve illuminated',
             'the digital presence of',
             <>
-              businesses <i className="text-primary font-thin tracking-tight">worldwide.</i>
+              businesses <i className="type-accent">worldwide.</i>
             </>,
           ]}
         />
@@ -84,7 +84,7 @@ export default function Work() {
               data-project={i}
               onMouseEnter={() => setActive(i)}
               onMouseMove={() => active !== i && setActive(i)}
-              className={`py-2.5 md:py-3.5 lg:py-[1.125rem] text-left tracking-wider font-display font-semibold whitespace-nowrap cursor-pointer text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl transition-colors duration-300 ${
+              className={`py-2.5 md:py-3.5 lg:py-[1.125rem] text-left type-title whitespace-nowrap cursor-pointer text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl transition-colors duration-300 ${
                 active === i ? 'text-[#F3F1EA]' : 'text-[#F3F1EA]/45 hover:text-[#F3F1EA]'
               }`}
             >

@@ -1,8 +1,6 @@
 "use client";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 
-import cardFrame from "@/public/images/heroCardFrame.svg";
 
 // The 3D studio itself lives in the root layout (StudioHost) so it's built once per visit;
 // here we only mark where it appears.
@@ -46,7 +44,7 @@ const HeroShowcase = () => {
       className="select-none pointer-events-none mx-4 sm:mx-8 rounded-3xl"
     >
       {/* Desktop: the room seen through the notched card; border + text drawn on top */}
-      <div className="hidden lg:block relative w-full aspect-[1845/476]">
+      <div className="hidden lg:block relative w-full aspect-[1845/476] [container-type:inline-size]">
         <div className="hero-window-mask absolute inset-0 bg-[#0b0a09]">
           {isDesktop && <StudioSlot frame="card" className="absolute inset-0" />}
         </div>
@@ -55,8 +53,15 @@ const HeroShowcase = () => {
         <div className="hero-window-mask absolute inset-0 z-[1]">
           <Shutters />
         </div>
-        {/* above the studio, which is laid over this card from the layout */}
-        <Image className="absolute inset-0 z-[2] w-full h-full" src={cardFrame} alt="" priority />
+        {/* the card's two lines, in the site's type (sized to the card, so they keep their place in
+            its notches at any width); above the studio, which is laid over this card from the layout */}
+        <div className="absolute inset-0 z-[2] text-[#F3F1EA]">
+          <p className="absolute type-label leading-none left-[1.4%] bottom-[5.4%] text-[1.75cqw]">LET’S WORK</p>
+          <p className="absolute type-body text-[#F3F1EA]/85 left-[71.1%] w-[28.2%] top-[75.4%] text-[1.06cqw] leading-[1.55]">
+            At Lumnos, we craft creative, modern, and impactful design solutions that elevate your brand
+            and transform your vision into reality.
+          </p>
+        </div>
       </div>
 
       {/* Phones & tablets: the room in a rounded card */}

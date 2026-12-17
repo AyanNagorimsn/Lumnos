@@ -65,6 +65,14 @@ export function starGeometry() {
 }
 
 
+// A faceted ring, like a cut torus (the Bloom pack's rings, cut like the other gems): eight flat
+// sides round the tube, twenty round the loop, so the gold edges draw a fine grid. The 0 in 404.
+export function ringGeometry() {
+  const geo = new THREE.TorusGeometry(0.62, 0.24, 8, 20).toNonIndexed();
+  geo.computeVertexNormals(); // flat facets
+  return geo;
+}
+
 // A quartz crystal point, cut like the other gems: a six-sided prism with a pointed six-facet
 // tip at the top and a shorter one at the bottom (double-terminated), stood upright.
 export function crystalGeometry() {
@@ -166,6 +174,8 @@ export function brilliantGeometry() {
 }
 
 export const SHAPES = {
+  // stood on its edge and turned like a coin, so you see the hole open and close
+  ring: { make: ringGeometry, tilt: [0.18, 0, 0], scale: 1.2 },
   // tipped toward the viewer so you see the table and crown facets as it turns
   brilliant: { make: brilliantGeometry, tilt: [0.32, 0, 0.1], scale: 0.95 },
 };

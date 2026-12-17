@@ -67,8 +67,8 @@ export default function Footer() {
     <div ref={wrap} id="contact" data-reveal className="relative -mt-12">
     <footer ref={inner} className="w-full font-sans text-black px-4 lg:px-8 py-8 pt-20 bg-footerBg pb-0 overflow-clip">
       <div className="w-full flex flex-col lg:flex-row justify-between">
-        <h1 className="text-4xl lg:4xl xl:5xl 2xl:text-6xl font-bold">
-          LET’S ILLUMINATE <i className="text-primary">YOUR</i> IDEAS
+        <h1 className="type-headline text-4xl xl:text-5xl 2xl:text-6xl">
+          Let’s illuminate <i className="type-accent">your</i> ideas
         </h1>
 
         <div className="flex gap-20">
@@ -91,7 +91,7 @@ export default function Footer() {
             }
           ].map((section, index) => (
             <div key={index} className="flex flex-col gap-1 mt-2">
-              <h1 className="font-bold mt-3 lg:mt-0 lg:mb-3 text-lg 2xl:text-xl">
+              <h1 className="type-label mt-3 lg:mt-0 lg:mb-3 text-lg 2xl:text-xl">
                 {section.title}
               </h1>
               {section.items.map((item, idx) =>
@@ -99,12 +99,12 @@ export default function Footer() {
                   <a
                     key={idx}
                     href={item.href}
-                    className="uppercase lg:text-sm 2xl:text-lg font-semibold opacity-75"
+                    className="type-label lg:text-sm 2xl:text-lg opacity-75"
                   >
                     {item.text}
                   </a>
                 ) : (
-                  <p key={idx} className="lg:text-sm 2xl:text-lg font-semibold opacity-75">
+                  <p key={idx} className="type-label lg:text-sm 2xl:text-lg opacity-75">
                     {item.text}
                   </p>
                 )
@@ -122,7 +122,7 @@ export default function Footer() {
               <Link
                 key={index}
                 href={v.link}
-                className={`uppercase font-semibold transition-opacity duration-500 lg:text-lg 2xl:text-xl 3xl:text-2xl ${
+                className={`type-label transition-opacity duration-500 lg:text-lg 2xl:text-xl 3xl:text-2xl ${
                   hoveredIndex !== null && hoveredIndex !== index ? 'opacity-50' : 'opacity-75'
                 }`}
                 onMouseEnter={() => setHoveredIndex(index)}
@@ -133,7 +133,7 @@ export default function Footer() {
             ))}
           </div>
         </div>
-        <h1 className="md:block hidden opacity-75 font-display text-4xl md:text-3xl">
+        <h1 className="md:block hidden opacity-75 type-mark text-4xl md:text-3xl">
           LUMNOS<span className="tm">TM</span>
         </h1>
       </div>
@@ -141,7 +141,7 @@ export default function Footer() {
       <div>
         <LetsTalk href={`mailto:${EMAIL}`} label={`Let’s talk: email ${EMAIL}`} />
 
-        <div className="flex justify-between opacity-75 text-sm xl:text-xl font-semibold border-t border-black/15 py-4">
+        <div className="flex justify-between opacity-75 text-sm xl:text-xl type-label border-t border-black/15 py-4">
           <button onClick={() => {}}>PRIVACY POLICY</button>
           <span>COPYRIGHT &copy; EPIC LEGION 2026</span>
           <div className="gap-2 items-center hidden md:flex">

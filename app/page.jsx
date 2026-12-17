@@ -14,7 +14,7 @@ export default function Home() {
 
         <div className="flex flex-grow px-4 sm:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
           <Rise duration={1500}>
-            <GlowTitle className="relative leading-none select-none font-display tracking-tight lg:mt-0 mt-4 text-[18vw] lg:text-[13.5vw] 2xl:text-[15vw]">
+            <GlowTitle className="relative leading-none select-none type-mark lg:mt-0 mt-4 text-[18vw] lg:text-[13.5vw] 2xl:text-[15vw]">
               LUMNOS
               <span className="tm">TM</span>
             </GlowTitle>
@@ -22,11 +22,11 @@ export default function Home() {
 
           <RiseLines
             delay={350}
-            className="lg:mb-[1.5%] text-end xl:text-4xl whitespace-nowrap lg:text-3xl text-2xl sm:text-3xl lg:w-[unset] w-full font-display font-medium flex flex-col gap-1 lg:gap-3"
-            lines={["Dream Big. We'll", <i key="d" className="text-primary font-thin tracking-tight">Design it.</i>]}
+            className="lg:mb-[1.5%] text-end xl:text-4xl whitespace-nowrap lg:text-3xl text-2xl sm:text-3xl lg:w-[unset] w-full type-tagline flex flex-col gap-1 lg:gap-3"
+            lines={["Dream Big. We'll", <i key="d" className="type-accent">Design it.</i>]}
           />
 
-          <p className="lg:hidden flex items-center py-6 text-base sm:text-lg md:text-xl text-white font-semibold flex-grow max-w-2xl">
+          <p className="lg:hidden flex items-center py-6 text-base sm:text-lg md:text-xl type-body flex-grow max-w-2xl">
             At Lumnos, we craft creative, modern, and impactful design solutions that elevate your
             brand and transform your vision into reality.
           </p>

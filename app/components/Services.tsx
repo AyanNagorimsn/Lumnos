@@ -197,10 +197,10 @@ export default function ServicesSection() {
         <div className="absolute inset-0 pl-[44%] lg:pl-[42%] pr-4 xs:pr-8 pointer-events-none">
           {/* Heading and counter */}
           <div className="absolute top-20 lg:top-28 left-4 xs:left-8 lg:left-[42%] right-4 xs:right-8 flex justify-between items-start gap-6">
-            <h2 className="text-[#F3F1EA] font-display font-semibold leading-[1.05] tracking-tight text-[clamp(1.75rem,3.6vw,4.25rem)]">
-              Crafting bold <br /> digital <i className="text-primary font-thin tracking-normal">experiences</i>
+            <h2 className="text-[#F3F1EA] type-headline text-[clamp(1.75rem,3.6vw,4.25rem)]">
+              Crafting bold <br /> digital <i className="type-accent">experiences</i>
             </h2>
-            <p className="font-serif italic text-primary whitespace-nowrap text-xl lg:text-3xl leading-none pt-1">
+            <p className="type-accent whitespace-nowrap text-xl lg:text-3xl leading-none pt-1">
               <span ref={counter}>01</span>
               <span className="text-[#F3F1EA]/40"> / {pad(N)}</span>
             </p>
@@ -217,27 +217,27 @@ export default function ServicesSection() {
                 className="absolute left-0 right-0 top-1/2 origin-left will-change-transform text-[clamp(1.6rem,5.2vw,6.25rem)]"
               >
                 <div className="-mt-[0.5em] flex items-start gap-3 lg:gap-6">
-                  <span className="font-serif italic text-primary text-base lg:text-2xl leading-none pt-1 lg:pt-2">
+                  <span className="type-accent text-base lg:text-2xl leading-none pt-1 lg:pt-2">
                     ({pad(i + 1)})
                   </span>
                   <div>
-                    <h3 className="leading-none font-display font-semibold tracking-tight text-[#F3F1EA]">
+                    <h3 className="type-title text-[#F3F1EA]">
                       {s.lead}{' '}
-                      <i className="text-primary font-thin tracking-normal">{s.accent}</i>
+                      <i className="type-accent">{s.accent}</i>
                     </h3>
                     <div
                       ref={(el) => {
                         details.current[i] = el;
                       }}
                     >
-                      <p className="mt-4 lg:mt-6 max-w-xl text-sm sm:text-base lg:text-xl font-medium leading-snug text-[#F3F1EABB]">
+                      <p className="mt-4 lg:mt-6 max-w-xl text-sm sm:text-base lg:text-xl type-body">
                         {s.blurb}
                       </p>
                       <ul className="mt-4 lg:mt-6 hidden sm:flex flex-wrap gap-2">
                         {s.tags.map((t) => (
                           <li
                             key={t}
-                            className="rounded-full border border-[#F3F1EA]/20 px-3 py-1 text-xs lg:text-sm font-medium text-[#F3F1EA]/75"
+                            className="rounded-full border border-[#F3F1EA]/20 px-3 py-1 text-[10px] lg:text-xs type-label text-[#F3F1EA]/75"
                           >
                             {t}
                           </li>
