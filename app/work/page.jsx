@@ -48,7 +48,7 @@ export default function Work() {
   }, []);
 
   return (
-    <section className="flex relative z-20 bg-black flex-col pt-10 lg:pt-0 pb-[10rem] md:pb-[11rem] xl:pb-[12rem] rounded-b-3xl lg:rounded-b-[40px]">
+    <section className="flex relative z-20 bg-black flex-col pt-10 lg:pt-0 pb-[18rem] md:pb-[55vh] rounded-b-3xl lg:rounded-b-[40px]">
       <div className="flex flex-grow px-4 xs:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
         <Rise duration={1500}>
           <h1 className="relative leading-none select-none font-display tracking-tight lg:mt-10 text-[18vw] lg:text-[14vw]">
