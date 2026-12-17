@@ -34,37 +34,34 @@ export function cutCoinGeometry() {
   return geo;
 }
 
-// The 10-point star cut like a gem, to match the brilliant: every arm rises to a ridge, and all the
-// ridges meet at a point in the middle of each face. A thin band runs round the edge like a girdle.
-export function cutStarGeometry() {
-  const points = 10;
+// A chunky five-point star (Bloom no. 83): flat faces, thick sides and a narrow chamfer round
+// every edge, so the gold edge lines trace the outline twice like an inlay. Centred, facing +z,
+// one tip pointing straight up, outer radius 1.
+export function starGeometry() {
   const outer = 1;
-  const inner = 0.6;
-  const band = 0.03; // half the girdle's thickness
-  const apex = 0.34; // how far the centre point stands out
-  const outline = Array.from({ length: points * 2 }, (_, i) => {
-    const r = i % 2 === 0 ? outer : inner;
-    const a = (i / (points * 2)) * Math.PI * 2 + Math.PI / 2;
-    return [Math.cos(a) * r, Math.sin(a) * r];
-  });
-  const front = outline.map(([x, y]) => new THREE.Vector3(x, y, band));
-  const back = outline.map(([x, y]) => new THREE.Vector3(x, y, -band));
-  const tipF = new THREE.Vector3(0, 0, apex);
-  const tipB = new THREE.Vector3(0, 0, -apex);
-  const pos = [];
-  const push = (...v) => v.forEach((q) => pos.push(q.x, q.y, q.z));
-  const n = outline.length;
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n;
-    push(front[i], front[j], tipF); // front facets
-    push(back[j], back[i], tipB); // back facets
-    push(front[j], front[i], back[i]); // girdle band
-    push(front[j], back[i], back[j]);
+  const inner = 0.47;
+  const depth = 0.3;
+  const bevel = 0.045;
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = (i % 2 === 0 ? outer : inner) - bevel;
+    const a = Math.PI / 2 + (i / 10) * Math.PI * 2;
+    shape[i === 0 ? "moveTo" : "lineTo"](Math.cos(a) * r, Math.sin(a) * r);
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  geo.computeVertexNormals();
-  return geo;
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: depth - bevel * 2,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 1,
+    curveSegments: 1,
+  });
+  geo.translate(0, 0, -(depth - bevel * 2) / 2);
+  const flat = geo.toNonIndexed();
+  geo.dispose();
+  flat.computeVertexNormals(); // flat facets
+  return flat;
 }
 
 
@@ -169,7 +166,6 @@ export function brilliantGeometry() {
 }
 
 export const SHAPES = {
-  cutStar: { make: cutStarGeometry, tilt: [-0.3, 0, 0.15], scale: 1 },
   // tipped toward the viewer so you see the table and crown facets as it turns
   brilliant: { make: brilliantGeometry, tilt: [0.32, 0, 0.1], scale: 0.95 },
 };
