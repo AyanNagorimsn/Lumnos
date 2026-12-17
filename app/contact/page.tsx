@@ -1,11 +1,12 @@
 import PageHeader from '../components/PageHeader';
+import ContactBrief from '../components/contact/ContactBrief';
 
 export const metadata = { title: 'Contact · Lumnos' };
 
 export default function Contact() {
   return (
-    // black runs on past the screen's bottom, so the footer only shows once you scroll down to it
-    <section className="flex relative z-20 bg-black flex-col min-h-[150svh] rounded-b-3xl lg:rounded-b-[40px]">
+    // the brief, then black on past it, so the footer only shows once you've scrolled beyond the button
+    <section className="flex relative z-20 bg-black flex-col pb-[42vh] lg:pb-[50vh] rounded-b-3xl lg:rounded-b-[40px]">
       <PageHeader
         word="CONTACT"
         lines={[
@@ -16,6 +17,7 @@ export default function Contact() {
           </>,
         ]}
       />
+      <ContactBrief />
     </section>
   );
 }

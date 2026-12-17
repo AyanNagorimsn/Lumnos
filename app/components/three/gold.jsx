@@ -83,6 +83,41 @@ export function ringGeometry(sides = 16) {
   return geo;
 }
 
+// A chunky corner arrow (Bloom no. 134): a square-cut head, two thick arms meeting at the tip,
+// and a straight shaft into the corner, all extruded with a narrow chamfer like the star.
+// Built pointing up and right, then turned to point straight up with its tip at the origin,
+// so it can be aimed by turning it round its tip. About 2.6 units long.
+export function arrowGeometry() {
+  const t = 0.44; // thickness of the arms and the shaft
+  const a = 0.06; // where the arms end (the tip's corner is at 1,1)
+  const e = 0.82; // how far down-left the shaft runs
+  const d = t / Math.SQRT2; // the shaft's half-width, measured along x or y
+  const h = t / (2 * Math.SQRT2);
+  const pts = [
+    [1, 1], [a, 1], [a, 1 - t], [1 - t - d, 1 - t],
+    [-e - h, -e + h], [-e + h, -e - h],
+    [1 - t, 1 - t - d], [1 - t, a], [1, a],
+  ];
+  const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+  const depth = 0.38;
+  const bevel = 0.04;
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: depth - bevel * 2,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 1,
+    curveSegments: 1,
+  });
+  geo.translate(0, 0, -(depth - bevel * 2) / 2);
+  geo.rotateZ(Math.PI / 4); // point straight up
+  geo.translate(0, -Math.SQRT2 - bevel * Math.SQRT2, 0); // tip at the origin
+  const flat = geo.toNonIndexed();
+  geo.dispose();
+  flat.computeVertexNormals(); // flat facets
+  return flat;
+}
+
 // A quartz crystal point, cut like the other gems: a six-sided prism with a pointed six-facet
 // tip at the top and a shorter one at the bottom (double-terminated), stood upright.
 export function crystalGeometry() {
