@@ -85,7 +85,7 @@ export default function ServicesSection() {
     const measure = () => {
       top = sec.getBoundingClientRect().top + window.scrollY;
       range = Math.max(1, sec.offsetHeight - box.offsetHeight);
-      spacing = box.offsetHeight * (window.innerWidth < 1024 ? 0.3 : 0.27);
+      spacing = box.offsetHeight * (window.innerWidth < 1024 ? 0.34 : 0.36);
       const star = starBox.current!;
       const radius = Math.min(star.offsetHeight * 0.44, star.offsetWidth * 0.9);
       const start = radius + 18;
