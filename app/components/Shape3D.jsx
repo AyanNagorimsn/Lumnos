@@ -64,7 +64,7 @@ function CursorLight({ aim }) {
 function SpinningShape({ type, speed, drag, aim }) {
   const group = useRef();
   const lean = useRef();
-  const { make, tilt, scale } = SHAPES[type];
+  const { make, tilt, scale, sway } = SHAPES[type];
   const geometry = useMemo(make, [make]);
 
   useFrame((_, delta) => {
@@ -90,6 +90,17 @@ function SpinningShape({ type, speed, drag, aim }) {
       d.vy = THREE.MathUtils.lerp(d.vy, d.moveY / dt, 0.5);
       d.vx = THREE.MathUtils.lerp(d.vx, d.moveX / dt, 0.5);
       d.moveX = d.moveY = 0;
+    } else if (sway) {
+      // Faces you and sways gently, never turning edge-on. A flick still throws it round; it
+      // coasts, then settles back to the nearest face (front and back look alike)
+      d.t = (d.t || 0) + dt;
+      d.vy = THREE.MathUtils.damp(d.vy, 0, 2, dt);
+      d.vx = THREE.MathUtils.damp(d.vx, 0, 3, dt);
+      g.rotation.y += d.vy * dt;
+      g.rotation.x += d.vx * dt;
+      const rest = Math.round(g.rotation.y / Math.PI) * Math.PI + Math.sin(d.t * speed) * sway;
+      g.rotation.y = THREE.MathUtils.damp(g.rotation.y, rest, 1.5, dt);
+      g.rotation.x = THREE.MathUtils.damp(g.rotation.x, 0, 1.5, dt);
     } else {
       // Momentum after a flick, easing back to the auto-spin in the last thrown direction
       d.vy = THREE.MathUtils.damp(d.vy, d.dir * speed, 2, dt);

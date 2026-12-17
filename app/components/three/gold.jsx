@@ -65,10 +65,20 @@ export function starGeometry() {
 }
 
 
-// A faceted ring, like a cut torus (the Bloom pack's rings, cut like the other gems): eight flat
-// sides round the tube, twenty round the loop, so the gold edges draw a fine grid. The 0 in 404.
-export function ringGeometry() {
-  const geo = new THREE.TorusGeometry(0.62, 0.24, 8, 20).toNonIndexed();
+// A ring cut like the coin: one flat face front and back, a narrow chamfer round the outer and
+// inner rims, sixteen sides round. Reads as a clean 0 beside flat letters, not a tyre. The 0 in 404.
+export function ringGeometry(sides = 16) {
+  const R = 0.95; // outer radius
+  const r = 0.47; // hole
+  const t = 0.17; // half the thickness
+  const c = 0.075; // chamfer
+  const profile = [
+    [r, -t + c], [r + c, -t], [R - c, -t], [R, -t + c],
+    [R, t - c], [R - c, t], [r + c, t], [r, t - c], [r, -t + c],
+  ];
+  const geo = new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), sides).toNonIndexed();
+  geo.rotateX(Math.PI / 2); // face the camera
+  geo.rotateZ(Math.PI / sides); // a flat side, not a corner, at the top
   geo.computeVertexNormals(); // flat facets
   return geo;
 }
@@ -174,8 +184,8 @@ export function brilliantGeometry() {
 }
 
 export const SHAPES = {
-  // stood on its edge and turned like a coin, so you see the hole open and close
-  ring: { make: ringGeometry, tilt: [0.18, 0, 0], scale: 1.2 },
+  // faces you like the 0 it stands for and sways a little either way (sway, in radians)
+  ring: { make: ringGeometry, tilt: [0.18, 0, 0], scale: 1.08, sway: 0.42 },
   // tipped toward the viewer so you see the table and crown facets as it turns
   brilliant: { make: brilliantGeometry, tilt: [0.32, 0, 0.1], scale: 0.95 },
 };

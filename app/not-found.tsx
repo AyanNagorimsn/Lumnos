@@ -4,8 +4,8 @@ import RiseLines, { Rise } from './components/RiseLines';
 
 export const metadata = { title: 'Page not found · Lumnos' };
 
-// Any address that doesn't exist lands here: 404, with the 0 as a turning ring in the black and
-// gold finish of the other shapes. Drag it to spin it.
+// Any address that doesn't exist lands here: 404, with the 0 as a ring in the black and gold
+// finish of the other shapes, swaying and catching the cursor's light. Drag it to spin it.
 export default function NotFound() {
   return (
     // black runs on past the screen's bottom, so the footer only shows once you scroll down to it
@@ -17,8 +17,8 @@ export default function NotFound() {
           className="flex items-center justify-center type-mark text-[#F3F1EA] text-[38vw] sm:text-[30vw] lg:text-[22vw] select-none"
         >
           <span aria-hidden>4</span>
-          <span aria-hidden className="relative block w-[0.9em] h-[0.9em] -mx-[0.1em]">
-            <Shape type="ring" speed={0.9} />
+          <span aria-hidden className="relative block w-[0.9em] h-[0.9em] -mx-[0.02em]">
+            <Shape type="ring" speed={0.7} cursorLight />
           </span>
           <span aria-hidden>4</span>
         </h1>

@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 import Cursor from './components/Cursor';
 import StudioHost from './components/hero/StudioHost';
 import { ReactLenis } from './components/react-lenis';
+import ScrollReset from './components/ScrollReset';
 
 // Fonts are files in the project (variable fonts, latin), not fetched from Google Fonts at build
 // time: that download failed on GitHub's build machine and broke the deploy.
@@ -54,6 +55,7 @@ export default function RootLayout({
         {/* smooth scrolling for every page (it drives the window's own scroll, so fixed and
             sticky things and scroll listeners all still work) */}
         <ReactLenis root />
+        <ScrollReset />
         <Navbar />
         {children}
 
