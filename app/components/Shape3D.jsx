@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Float } from "@react-three/drei";
 import { useInView } from "react-intersection-observer";
 import { SHAPES, Studio } from "./three/gold";
@@ -20,24 +20,68 @@ function WarmUp({ onDone }) {
   return null;
 }
 
-function SpinningShape({ type, speed, drag, scrollSpin = 0 }) {
+/* Where the cursor is over the shape's section, as -1..1 across the shape (beyond it, up to ±3),
+   and whether it's there at all. Shared by the light and the lean. Never on touch screens. */
+function useAim(ref, enabled) {
+  const aim = useRef({ x: 0, y: 0, on: false });
+  useEffect(() => {
+    if (!enabled || !window.matchMedia("(hover: hover)").matches) return;
+    const box = ref.current;
+    const area = box?.closest("section") ?? document.body;
+    const clamp = THREE.MathUtils.clamp;
+    const move = (e) => {
+      const r = box.getBoundingClientRect();
+      aim.current.x = clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -3, 3);
+      aim.current.y = clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2), -3, 3);
+      aim.current.on = true;
+    };
+    const leave = () => (aim.current.on = false);
+    area.addEventListener("pointermove", move);
+    area.addEventListener("pointerleave", leave);
+    return () => {
+      area.removeEventListener("pointermove", move);
+      area.removeEventListener("pointerleave", leave);
+    };
+  }, [ref, enabled]);
+  return aim;
+}
+
+/* A warm light at the cursor, so the facets flash as it passes them; fades when the cursor leaves */
+function CursorLight({ aim }) {
+  const light = useRef();
+  const to = useMemo(() => new THREE.Vector3(), []);
+  useFrame((_, delta) => {
+    const l = light.current;
+    const a = aim.current;
+    const dt = Math.min(delta, 0.05);
+    to.set(a.x * 1.4, -a.y * 1.4, 2.2);
+    l.position.lerp(to, 1 - Math.exp(-dt * 7));
+    l.intensity = THREE.MathUtils.damp(l.intensity, a.on ? 90 : 0, 4, dt);
+  });
+  return <pointLight ref={light} position={[0, 1, 2.2]} intensity={0} color="#fff1d6" />;
+}
+
+function SpinningShape({ type, speed, drag, aim }) {
   const group = useRef();
-  const lastScroll = useRef(null);
+  const lean = useRef();
   const { make, tilt, scale } = SHAPES[type];
   const geometry = useMemo(make, [make]);
 
   useFrame((_, delta) => {
     const g = group.current;
+    // Leans a little toward the cursor, like a gem tipped under a lamp: the studio's reflections
+    // sweep across the facets as you move
+    if (aim && lean.current) {
+      const a = aim.current;
+      const k = 1 - Math.exp(-Math.min(delta, 0.05) * 4);
+      const tx = a.on ? THREE.MathUtils.clamp(a.y, -1.5, 1.5) * 0.28 : 0;
+      const ty = a.on ? THREE.MathUtils.clamp(a.x, -1.5, 1.5) * 0.35 : 0;
+      lean.current.rotation.x += (tx - lean.current.rotation.x) * k;
+      lean.current.rotation.y += (ty - lean.current.rotation.y) * k;
+    }
     const d = drag.current;
     if (!g) return;
     const dt = Math.min(delta, 0.05);
-
-    // Scrolling the page turns it: down spins it forward, up spins it back
-    if (scrollSpin) {
-      const y = window.scrollY;
-      if (lastScroll.current !== null) g.rotation.y += (y - lastScroll.current) * scrollSpin;
-      lastScroll.current = y;
-    }
 
     if (d.active) {
       // Follow the mouse directly, and remember how fast it was moving
@@ -58,9 +102,11 @@ function SpinningShape({ type, speed, drag, scrollSpin = 0 }) {
 
   return (
     <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.5}>
-      <group rotation={tilt} scale={scale}>
-        <group ref={group}>
-          <ObsidianMesh geometry={geometry} />
+      <group ref={lean}>
+        <group rotation={tilt} scale={scale}>
+          <group ref={group}>
+            <ObsidianMesh geometry={geometry} />
+          </group>
         </group>
       </group>
     </Float>
@@ -74,8 +120,9 @@ function SpinningShape({ type, speed, drag, scrollSpin = 0 }) {
  * Fills its parent — give the parent a size.
  * Pauses rendering while scrolled off-screen.
  */
-export default function Shape3D({ type = "brilliant", speed = 0.6, scrollSpin = 0, className = "" }) {
+export default function Shape3D({ type = "brilliant", speed = 0.6, cursorLight = false, className = "" }) {
   const { ref, inView } = useInView({ rootMargin: "200px" });
+  const ref2 = useRef(null);
   const [warm, setWarm] = useState(true);
   // registered in an effect (safe with React's double-mount in development)
   const finishTask = useRef(() => {});
@@ -88,6 +135,7 @@ export default function Shape3D({ type = "brilliant", speed = 0.6, scrollSpin = 
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const aim = useAim(ref2, cursorLight && !reducedMotion);
   const drag = useRef({ active: false, lastX: 0, lastY: 0, moveX: 0, moveY: 0, vx: 0, vy: 0, dir: 1 });
 
   const onPointerDown = (e) => {
@@ -115,7 +163,10 @@ export default function Shape3D({ type = "brilliant", speed = 0.6, scrollSpin = 
 
   return (
     <div
-      ref={ref}
+      ref={(el) => {
+        ref(el);
+        ref2.current = el;
+      }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -142,7 +193,8 @@ export default function Shape3D({ type = "brilliant", speed = 0.6, scrollSpin = 
           />
         )}
         <directionalLight position={[-3, 4, 4]} intensity={1.5} color="#ffffff" />
-        <SpinningShape type={type} speed={reducedMotion ? 0 : speed} drag={drag} scrollSpin={reducedMotion ? 0 : scrollSpin} />
+        <SpinningShape type={type} speed={reducedMotion ? 0 : speed} drag={drag} aim={cursorLight ? aim : null} />
+        {cursorLight && <CursorLight aim={aim} />}
         <Studio />
       </Canvas>
     </div>

@@ -1,74 +1,40 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
 import { FaArrowRight } from 'react-icons/fa';
 
 import Shape from './Shape';
 import RiseLines from './RiseLines';
 
 /*
- * Closing statement. The headline rises in line by line. The crystal turns as you scroll; on large
- * screens it also stays with you and drifts from beside the headline into the empty left half next
- * to the paragraph, so the section reads as one scene.
+ * Closing statement. The headline rises in line by line beside the crystal, which turns slowly on
+ * its own; your cursor is a light, so moving it over the section makes the facets flash as the
+ * light catches them (on touch screens it just turns).
  */
 
-const DIAMOND = { type: 'brilliant', scrollSpin: 0.004 } as const;
-
-function useIsLarge() {
-  const [large, setLarge] = useState<boolean | null>(null);
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const update = () => setLarge(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-  return large;
-}
+const DIAMOND = { type: 'brilliant', speed: 0.35, cursorLight: true } as const;
 
 const Closing = () => {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const large = useIsLarge();
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
-  // From the right column (beside the headline) to the middle of the left half (beside the paragraph)
-  const x = useTransform(scrollYProgress, [0.08, 0.7], ['0%', '-175%']);
-
   return (
     <section
-      ref={sectionRef}
       id="about"
-      className="px-4 xs:px-8 z-20 relative bg-black w-full mt-16 md:mt-24 lg:mt-32 pb-24 md:pb-32 lg:pb-[22vh] rounded-b-3xl lg:rounded-b-[40px]"
+      className="px-4 xs:px-8 z-20 relative bg-black w-full mt-16 md:mt-24 lg:mt-32 pt-[8vh] lg:pt-[14vh] pb-[45vh] md:pb-[38vh] lg:pb-[42vh] rounded-b-3xl lg:rounded-b-[40px]"
     >
-      {/* Large screens: the crystal travels with you through the section */}
-      {large && (
-        <div className="absolute inset-0 px-4 xs:px-8 pointer-events-none">
-          <div className="sticky top-0 h-screen flex items-center">
-            <div className="flex justify-end w-full lg:max-w-[80%] mx-auto">
-              <motion.div style={{ x }} className="w-1/3 aspect-[4/5] pointer-events-auto">
-                <Shape {...DIAMOND} />
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="flex justify-between lg:mx-auto lg:max-w-[80%] flex-col lg:flex-row w-full lg:items-center items-start lg:min-h-screen">
+      <div className="flex justify-between lg:mx-auto lg:max-w-[80%] flex-col lg:flex-row w-full lg:items-center items-start">
         <RiseLines
           className="text-[#F3F1EA] flex flex-col gap-1 lg:gap-2 type-headline text-5xl sm:text-6xl lg:text-7xl xl:text-8xl mb-6 lg:mb-0"
           lines={['Designing', 'brilliance,', 'illuminating', <i key="b" className="type-accent">brands.</i>]}
         />
 
-        {/* Space for the crystal beside the headline (on small screens it sits here) */}
+        {/* The crystal, beside the headline */}
         <div className="mx-auto w-full sm:w-2/3 md:w-1/2 lg:w-1/3 aspect-[4/5] flex justify-center">
-          {large === false && <Shape {...DIAMOND} />}
+          <Shape {...DIAMOND} />
         </div>
       </div>
 
-      <div className="flex mx-auto w-full lg:max-w-[80%] mt-0 lg:mt-20">
+      <div className="flex mx-auto w-full lg:max-w-[80%]">
         <div className="hidden lg:block lg:w-1/2"></div>
         <div className="w-full lg:w-1/2">
-          <p className="type-body text-xl md:text-2xl lg:text-3xl xl:text-4xl !leading-[1.4] mt-16">
+          <p className="type-body text-xl md:text-2xl lg:text-3xl xl:text-4xl !leading-[1.4] mt-6 lg:mt-0">
             Our team of visionary designers and strategists works collaboratively to transform ideas
             into engaging digital realities. We value creativity, functionality, and innovation in
             every project we undertake.
