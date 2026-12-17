@@ -55,11 +55,9 @@ export default function Footer() {
 
   const pages = [
     { name: 'Home', link: '/' },
-    // no About or Contact pages yet: About goes to the studio blurb on the home page, Contact to
-    // the footer with the email and phone
-    { name: 'about', link: '/#about' },
+    { name: 'about', link: '/about' },
     { name: 'work', link: '/work' },
-    { name: 'contact', link: '#contact' }
+    { name: 'contact', link: '/contact' }
   ];
 
   return (

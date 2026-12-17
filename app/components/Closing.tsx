@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { FaArrowRight } from 'react-icons/fa';
 
 import Shape from './Shape';
@@ -40,9 +41,9 @@ const Closing = () => {
             every project we undertake.
           </p>
 
-          <button className="my-12 flex items-center gap-1 md:gap-4 lg:my-20 xl:my-30 2xl:my-40 type-tagline text-[#F3F1EA] text-[6vw] lg:text-[3.4vw]">
+          <Link href="/about" className="w-fit my-12 flex items-center gap-1 md:gap-4 lg:my-20 xl:my-30 2xl:my-40 type-tagline text-[#F3F1EA] text-[6vw] lg:text-[3.4vw]">
             Learn <i className="type-accent">more</i> <FaArrowRight className="inline-block size-5 md:size-8 lg:size-10 text-primary" />
-          </button>
+          </Link>
         </div>
       </div>
     </section>

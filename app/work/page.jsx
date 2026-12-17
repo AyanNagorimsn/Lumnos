@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { asset } from '@/app/lib/asset';
-import RiseLines, { Rise } from '../components/RiseLines';
+import RiseLines from '../components/RiseLines';
+import PageHeader from '../components/PageHeader';
 
 // Same order as shiningyu.com, newest first. Covers are the top of each design.
 const projects = [
@@ -49,25 +50,16 @@ export default function Work() {
 
   return (
     <section className="flex relative z-20 bg-black flex-col pt-10 lg:pt-0 pb-[18rem] md:pb-[55vh] rounded-b-3xl lg:rounded-b-[40px]">
-      <div className="flex flex-grow px-4 xs:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
-        <Rise duration={1500}>
-          <h1 className="relative leading-none select-none type-mark lg:mt-10 text-[18vw] lg:text-[14vw]">
-            WORK
-          </h1>
-        </Rise>
-
-        <RiseLines
-          delay={350}
-          className="lg:mb-[1.5%] text-end xl:text-3xl lg:whitespace-nowrap lg:text-2xl text-lg sm:text-2xl lg:w-[unset] w-full type-tagline"
-          lines={[
-            'Explore how we’ve illuminated',
-            'the digital presence of',
-            <>
-              businesses <i className="type-accent">worldwide.</i>
-            </>,
-          ]}
-        />
-      </div>
+      <PageHeader
+        word="WORK"
+        lines={[
+          'Explore how we’ve illuminated',
+          'the digital presence of',
+          <>
+            businesses <i className="type-accent">worldwide.</i>
+          </>,
+        ]}
+      />
 
       <div className="relative flex flex-col md:flex-row gap-12 px-4 xs:px-8 mt-[3rem] md:mt-[5rem] lg:mt-[10rem]">
         {/* the list */}
