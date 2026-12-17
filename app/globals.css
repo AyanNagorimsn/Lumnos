@@ -154,3 +154,16 @@ input[type="number"] {
 html {
   overscroll-behavior-y: none;
 }
+
+/* Focus rings only for keyboard users (a click leaves none), and in the brand gold, not the
+   browser's white box */
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 1px solid rgb(var(--primary));
+  outline-offset: 6px;
+  border-radius: 4px;
+}

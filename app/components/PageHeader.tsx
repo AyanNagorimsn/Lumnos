@@ -7,7 +7,7 @@ import RiseLines, { Rise } from './RiseLines';
  */
 export default function PageHeader({ word, lines }: { word: string; lines: React.ReactNode[] }) {
   return (
-    <div className="flex flex-grow px-4 xs:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
+    <div className="flex px-4 xs:px-8 lg:flex-row flex-col w-full lg:justify-between lg:items-end items-start">
       <Rise duration={1500}>
         <h1 className="relative leading-none select-none type-mark lg:mt-10 text-[18vw] lg:text-[12vw]">
           {word}
