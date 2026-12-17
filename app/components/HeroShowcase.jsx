@@ -53,14 +53,21 @@ const HeroShowcase = () => {
         <div className="hero-window-mask absolute inset-0 z-[1]">
           <Shutters />
         </div>
-        {/* the card's two lines, in the site's type (sized to the card, so they keep their place in
-            its notches at any width); above the studio, which is laid over this card from the layout */}
+        {/* The card's two lines, in the notches the window leaves (the card is 1845 × 476 units, see
+            heroCardMask.svg: bottom-left notch 0–202 × 399–476, bottom-right 1276–1845 × 336–476).
+            Each is centred top to bottom in its notch with the same 26-unit margin on both sides,
+            and sized to the card (cqw) so it keeps its place at any width. Above the studio, which
+            is laid over this card from the layout. */}
         <div className="absolute inset-0 z-[2] text-[#F3F1EA]">
-          <p className="absolute type-label leading-none left-[1.4%] bottom-[5.4%] text-[1.75cqw]">LET’S WORK</p>
-          <p className="absolute type-body text-[#F3F1EA]/85 left-[71.1%] w-[28.2%] top-[75.4%] text-[1.06cqw] leading-[1.55]">
-            At Lumnos, we craft creative, modern, and impactful design solutions that elevate your brand
-            and transform your vision into reality.
-          </p>
+          <div className="absolute left-0 w-[10.95%] top-[83.85%] bottom-0 flex items-center px-[1.41cqw]">
+            <p className="type-label leading-none whitespace-nowrap text-[1.22cqw]">LET’S WORK</p>
+          </div>
+          <div className="absolute left-[69.16%] right-0 top-[70.67%] bottom-0 flex items-center px-[1.41cqw]">
+            <p className="type-body text-[#F3F1EA]/85 text-[1.06cqw] leading-[1.55]">
+              At Lumnos, we craft creative, modern, and impactful design solutions that elevate your
+              brand and transform your vision into reality.
+            </p>
+          </div>
         </div>
       </div>
 
