@@ -114,8 +114,9 @@ export default function ServicesSection() {
         if (det) det.style.opacity = String(clamp(1 - Math.abs(d) * 2.6, 0, 1));
       });
       // the line from the star's tip reaches out once an arm has landed
-      const at = clamp(shown, -1, N - 1);
-      const landed = clamp(1 - Math.abs(at - Math.round(at)) * 4, 0, 1) * (at < -0.5 ? 0 : 1);
+      // (measured on the arm's actual position, so it's full length whenever the star looks lined up)
+      const arm = dwell(clamp(shown, -1, N - 1));
+      const landed = clamp(1 - Math.abs(arm - Math.round(arm)) * 5, 0, 1) * (arm < -0.5 ? 0 : 1);
       pointer.current!.style.transform = `scaleX(${landed})`;
       const num = clamp(Math.round(q), 0, N - 1) + 1;
       if (num !== shownNum) {
