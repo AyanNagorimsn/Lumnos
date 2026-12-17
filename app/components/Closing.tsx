@@ -55,8 +55,8 @@ const Closing = () => {
 
       <div className="flex justify-between lg:mx-auto lg:max-w-[80%] flex-col lg:flex-row w-full lg:items-center items-start lg:min-h-screen">
         <RiseLines
-          className="text-primary flex flex-col gap-3 text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-display sm:tracking-wide mb-6 lg:mb-0"
-          lines={['DESIGNING', 'BRILLIANCE', 'ILLUMINATING', 'BRANDS']}
+          className="text-[#F3F1EA] flex flex-col gap-1 lg:gap-2 leading-[1.05] text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-display font-semibold tracking-tight mb-6 lg:mb-0"
+          lines={['Designing', 'brilliance,', 'illuminating', <i key="b" className="text-primary font-thin tracking-normal">brands.</i>]}
         />
 
         {/* Space for the crystal beside the headline (on small screens it sits here) */}

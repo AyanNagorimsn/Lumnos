@@ -63,7 +63,6 @@ export default function ServicesSection() {
   const wheel = useRef<HTMLOListElement>(null);
   const pointer = useRef<HTMLDivElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
   const details = useRef<(HTMLDivElement | null)[]>([]);
   // shared with the 3D star: how far it has turned, in arms
@@ -118,7 +117,6 @@ export default function ServicesSection() {
       const at = clamp(shown, -1, N - 1);
       const landed = clamp(1 - Math.abs(at - Math.round(at)) * 4, 0, 1) * (at < -0.5 ? 0 : 1);
       pointer.current!.style.transform = `scaleX(${landed})`;
-      bar.current!.style.transform = `scaleX(${clamp(shown / (N - 1), 0, 1)})`;
       const num = clamp(Math.round(q), 0, N - 1) + 1;
       if (num !== shownNum) {
         shownNum = num;
@@ -198,8 +196,8 @@ export default function ServicesSection() {
         <div className="absolute inset-0 pl-[44%] lg:pl-[42%] pr-4 xs:pr-8 pointer-events-none">
           {/* Heading and counter */}
           <div className="absolute top-20 lg:top-28 left-4 xs:left-8 lg:left-[42%] right-4 xs:right-8 flex justify-between items-start gap-6">
-            <h2 className="text-primary font-display leading-[1.05] tracking-wide text-[clamp(1.55rem,3.4vw,4rem)]">
-              CRAFTING BOLD <br /> DIGITAL EXPERIENCES
+            <h2 className="text-[#F3F1EA] font-display font-semibold leading-[1.05] tracking-tight text-[clamp(1.75rem,3.6vw,4.25rem)]">
+              Crafting bold <br /> digital <i className="text-primary font-thin tracking-normal">experiences</i>
             </h2>
             <p className="font-serif italic text-primary whitespace-nowrap text-xl lg:text-3xl leading-none pt-1">
               <span ref={counter}>01</span>
@@ -251,16 +249,6 @@ export default function ServicesSection() {
             ))}
           </ol>
 
-          {/* Progress and the closing line */}
-          <div className="absolute bottom-8 lg:bottom-12 left-[44%] lg:left-[42%] right-4 xs:right-8 flex items-end justify-between gap-8">
-            <div className="h-px w-24 lg:w-40 bg-[#F3F1EA]/15 shrink-0 mb-1.5">
-              <div ref={bar} className="h-full bg-primary origin-left" style={{ transform: 'scaleX(0)' }} />
-            </div>
-            <p className="hidden md:block max-w-sm text-right text-sm lg:text-base font-medium text-[#F3F1EA]/60">
-              From concept to creation, we deliver innovative design solutions tailored to elevate your
-              brand and engage your audience.
-            </p>
-          </div>
         </div>
       </div>
     </section>
