@@ -164,59 +164,11 @@ export function domeGeometry() {
   geo.computeVertexNormals(); // flat facets
   return geo;
 }
-// A trefoil knot (Bloom no. 70) cut from a six-sided bar: flat faces along its length, so six
-// gold edge lines run round it as it loops through itself. The bar's cross-section is carried
-// along the curve without spinning (three's TorusKnotGeometry twists it, which kinks the faces
-// and fills them with stray edge lines). Centred, about 2 units across.
-export function knotGeometry() {
-  const N = 220; // rings along the curve
-  const SIDES = 6;
-  const R = 0.62;
-  const tube = 0.2;
-  const P = 2;
-  const Q = 3;
-  const at = (i) => {
-    const u = (i / N) * P * Math.PI * 2;
-    const cs = Math.cos((Q / P) * u);
-    return new THREE.Vector3(R * (2 + cs) * 0.5 * Math.cos(u), R * (2 + cs) * 0.5 * Math.sin(u), R * Math.sin((Q / P) * u) * 0.5);
-  };
-  const pts = Array.from({ length: N }, (_, i) => at(i));
-  const tan = pts.map((_, i) => pts[(i + 1) % N].clone().sub(pts[(i - 1 + N) % N]).normalize());
-  // carry a normal along the curve with as little turning as possible
-  const nor = [];
-  let n = new THREE.Vector3(0, 0, 1).cross(tan[0]).normalize();
-  for (let i = 0; i < N; i++) {
-    n = n.clone().sub(tan[i].clone().multiplyScalar(n.dot(tan[i]))).normalize();
-    nor.push(n);
-  }
-  // after one loop it has turned a little; spread the correction along the length so the ends
-  // meet (the bar is six-sided, so a sixth of a turn either way looks the same)
-  const last = nor[N - 1].clone().sub(tan[0].clone().multiplyScalar(nor[N - 1].dot(tan[0]))).normalize();
-  let twist = Math.atan2(last.clone().cross(nor[0]).dot(tan[0]), last.dot(nor[0]));
-  const step = (Math.PI * 2) / SIDES;
-  twist -= Math.round(twist / step) * step;
-  const rings = pts.map((c, i) => {
-    const nn = nor[i].clone().applyAxisAngle(tan[i], (twist * i) / N);
-    const bb = tan[i].clone().cross(nn);
-    return Array.from({ length: SIDES }, (_, k) => {
-      const a = (k / SIDES) * Math.PI * 2;
-      return c.clone().addScaledVector(nn, Math.cos(a) * tube).addScaledVector(bb, Math.sin(a) * tube);
-    });
-  });
-  const pos = [];
-  const push = (...v) => v.forEach((q) => pos.push(q.x, q.y, q.z));
-  for (let i = 0; i < N; i++) {
-    const A = rings[i];
-    const B = rings[(i + 1) % N];
-    for (let k = 0; k < SIDES; k++) {
-      const k2 = (k + 1) % SIDES;
-      push(A[k], B[k], B[k2]);
-      push(A[k], B[k2], A[k2]);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  geo.computeVertexNormals(); // flat facets
+// A cut sphere: a geodesic ball of 80 flat triangles, so the gold edge lines draw an even net
+// over it as it turns. Centred, radius 1.
+export function orbGeometry() {
+  const geo = new THREE.IcosahedronGeometry(1, 1);
+  geo.computeVertexNormals(); // already non-indexed: one normal per triangle, flat facets
   return geo;
 }
 
@@ -279,8 +231,8 @@ export const SHAPES = {
   ring: { make: ringGeometry, tilt: [0.18, 0, 0], scale: 1.08, sway: 0.42 },
   // tipped toward the viewer so you see the table and crown facets as it turns
   brilliant: { make: brilliantGeometry, tilt: [0.32, 0, 0.1], scale: 0.95 },
-  // tipped back a little so you look into its loops as it turns
-  knot: { make: knotGeometry, tilt: [0.5, 0, 0.12], scale: 0.86 },
+  // tipped so a point, not a flat face, sits at the top as it turns
+  orb: { make: orbGeometry, tilt: [0.3, 0, 0.2], scale: 0.9 },
 };
 
 // Subtle grain for the surface finish (like the worn texture in the original renders)
