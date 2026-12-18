@@ -172,7 +172,7 @@ export default function Manifesto() {
       // seamless
       const d = disc.getBoundingClientRect();
       const edge = Math.min(cursor.y - d.top, d.bottom - cursor.y);
-      const full = Math.min(Math.max(innerWidth * 0.18, 140), 380);
+      const full = Math.min(Math.max(innerWidth * 0.135, 105), 285);
       cursor.revealR = Math.min(full, Math.max(edge, 7));
       let radius = 0;
       if (inside) radius = Math.min(cursor.r, edge);
