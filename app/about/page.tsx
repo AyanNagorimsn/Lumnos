@@ -1,11 +1,21 @@
+import Link from 'next/link';
+import { FaArrowRight } from 'react-icons/fa';
 import PageHeader from '../components/PageHeader';
+import RiseLines from '../components/RiseLines';
+import Manifesto from '../components/about/Manifesto';
+import Team from '../components/about/Team';
+import Process from '../components/about/Process';
 
 export const metadata = { title: 'About · Lumnos' };
 
+/*
+ * About: the header, then what the studio is (four numbered lines that take turns as you
+ * scroll), the team, how we work, and a last line that leads to the Contact brief.
+ */
 export default function About() {
   return (
-    // black runs on past the screen's bottom, so the footer only shows once you scroll down to it
-    <section className="flex relative z-20 bg-black flex-col min-h-[150svh] rounded-b-3xl lg:rounded-b-[40px]">
+    // black runs on past the last line, so the footer only shows once you've scrolled beyond it
+    <section className="flex relative z-20 bg-black flex-col pb-[40vh] lg:pb-[48vh] rounded-b-3xl lg:rounded-b-[40px]">
       <PageHeader
         word="ABOUT"
         lines={[
@@ -16,6 +26,29 @@ export default function About() {
           </>,
         ]}
       />
+
+      <Manifesto />
+      <Team />
+      <Process />
+
+      <div className="px-4 xs:px-8 mt-[26vh] lg:mt-[34vh]">
+        <RiseLines
+          className="type-headline text-[#F3F1EA] text-[clamp(2.25rem,6vw,7rem)]"
+          lines={[
+            'Have a project',
+            <>
+              in <i className="type-accent">mind?</i>
+            </>,
+          ]}
+        />
+        <Link
+          href="/contact"
+          className="w-fit mt-10 lg:mt-14 flex items-center gap-2 md:gap-4 type-tagline text-[#F3F1EA] text-[6vw] lg:text-[3.4vw]"
+        >
+          Start a <i className="type-accent">brief</i>{' '}
+          <FaArrowRight className="inline-block size-5 md:size-8 lg:size-10 text-primary" />
+        </Link>
+      </div>
     </section>
   );
 }
