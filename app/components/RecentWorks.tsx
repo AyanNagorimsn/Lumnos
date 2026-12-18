@@ -90,6 +90,9 @@ const RecentWorks = () => {
   };
 
   // Newest work first. Under each card: the kind of project, and the year where there is one.
+  // Wide screens: the cards' own sizes and a scattered layout (px, py, imgWidth and
+  // containerClass are lg: classes). Phones and tablets: one card per row, most of the width,
+  // alternating sides, with the recording filling the card.
   const sections = [
     {
       id: 1,
@@ -97,9 +100,9 @@ const RecentWorks = () => {
         {
           id: "mindset2learn",
           title: "Mindset2Learn",
-          px: "px-14",
-          py: "py-28",
-          imgWidth: "w-64",
+          px: "lg:px-14",
+          py: "lg:py-28",
+          imgWidth: "lg:w-64",
           imgSrc: mindset2learn,
           video: asset("/videos/work/mindset2learn.mp4"),
           meta: { kind: "EDUCATION", year: "2026" },
@@ -107,15 +110,15 @@ const RecentWorks = () => {
         {
           id: "loren-pierce",
           title: "Loren Pierce",
-          px: "px-20",
-          py: "py-36",
-          imgWidth: "w-96",
+          px: "lg:px-20",
+          py: "lg:py-36",
+          imgWidth: "lg:w-96",
           imgSrc: lorenPierce,
           video: asset("/videos/work/loren-pierce.mp4"),
           meta: { kind: "PHOTOGRAPHY", year: "2026" },
         },
       ],
-      containerClass: "flex justify-between mt-[40vh]",
+      containerClass: "mt-[24vh] lg:mt-[40vh]",
     },
     {
       id: 2,
@@ -123,15 +126,15 @@ const RecentWorks = () => {
         {
           id: "marks-modpacks",
           title: "Mark’s Modpacks",
-          px: "px-24",
-          py: "py-48",
+          px: "lg:px-24",
+          py: "lg:py-48",
           imgSrc: marksModpacks,
           video: asset("/videos/work/marks-modpacks.mp4"),
-          imgWidth: "w-[32rem]",
+          imgWidth: "lg:w-[32rem]",
           meta: { kind: "GAMING", year: "2023–2026" },
         },
       ],
-      containerClass: "flex justify-between mt-[35vh] ml-[12vw]",
+      containerClass: "mt-[14vh] lg:mt-[35vh] lg:ml-[12vw]",
     },
     {
       id: 3,
@@ -139,9 +142,9 @@ const RecentWorks = () => {
         {
           id: "acura",
           title: "Acura",
-          px: "px-20",
-          py: "py-36",
-          imgWidth: "w-96",
+          px: "lg:px-20",
+          py: "lg:py-36",
+          imgWidth: "lg:w-96",
           imgSrc: acura,
           video: asset("/videos/work/acura.mp4"),
           meta: { kind: "REAL ESTATE", year: "" },
@@ -149,15 +152,15 @@ const RecentWorks = () => {
         {
           id: "indesign",
           title: "Indesign",
-          px: "px-20",
-          py: "py-28",
-          imgWidth: "w-64",
+          px: "lg:px-20",
+          py: "lg:py-28",
+          imgWidth: "lg:w-64",
           imgSrc: indesign,
           video: asset("/videos/work/indesign.mp4"),
           meta: { kind: "BRIDAL FASHION", year: "" },
         },
       ],
-      containerClass: "flex justify-between mt-[35vh]",
+      containerClass: "mt-[14vh] lg:mt-[35vh]",
     },
   ];
 
@@ -177,33 +180,41 @@ const RecentWorks = () => {
       </div>
 
       <div className='relative z-30'>
-        {sections.map((section) => (
-          <div key={section.id} className={section.containerClass}>
-            {section.articles.map((article) => (
-              <article key={article.id} className={`w-fit ${article.id === 'acura' ? "mt-[35vh]" : ""}`}>
+        {sections.map((section, s) => (
+          <div
+            key={section.id}
+            className={`flex flex-col gap-[14vh] lg:flex-row lg:gap-0 lg:justify-between ${section.containerClass}`}
+          >
+            {section.articles.map((article, a) => (
+              <article
+                key={article.id}
+                className={`w-[86%] sm:w-[66%] lg:w-fit lg:self-auto ${
+                  (sections.slice(0, s).reduce((n, x) => n + x.articles.length, 0) + a) % 2 ? 'self-end' : 'self-start'
+                } ${article.id === 'acura' ? 'lg:mt-[35vh]' : ''}`}
+              >
                 <div
-                  className={`relative bg-[#F3F1EA] ${article.px} ${article.py}`}
+                  className={`relative bg-[#F3F1EA] px-[8%] pt-[20%] pb-[14%] ${article.px} ${article.py}`}
                 >
-                  <h1 className="absolute top-3 left-3 xl:text-lg 2xl:text-xl type-label text-black">
+                  <h1 className="absolute top-3 left-3 text-xs sm:text-sm lg:text-base xl:text-lg 2xl:text-xl type-label text-black">
                     {article.title}
                   </h1>
                   {'video' in article && article.video ? (
                     <WorkVideo
                       src={article.video}
                       poster={article.imgSrc}
-                      className={article.imgWidth}
+                      className={`w-full ${article.imgWidth}`}
                       title={article.title}
                     />
                   ) : (
                     <Image
                       src={article.imgSrc}
-                      className={`${article.imgWidth} ring-1 ring-black/15`}
+                      className={`w-full ${article.imgWidth} ring-1 ring-black/15`}
                       alt={article.title}
                     />
                   )}
                 </div>
 
-                <div className="flex type-label justify-between">
+                <div className="flex type-label justify-between gap-4 mt-2 lg:mt-0 text-xs sm:text-sm lg:text-base">
                   <h2>{article.meta.kind}</h2>
                   <h2>{article.meta.year}</h2>
                 </div>
