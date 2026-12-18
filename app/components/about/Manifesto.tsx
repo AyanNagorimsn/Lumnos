@@ -5,9 +5,8 @@
  *
  * - Each sentence rises in line by line as you scroll to it.
  * - Each line has a small gold number (01 to 06) level with the top of its capitals.
- * - Mouse and trackpad: run the cursor over a line and its words roll up, one after another,
- *   with the same words coming up from below. Over the words the gold cursor also opens into a
- *   big disc, as on the home page, but inside it the lines say what we'd rather not admit.
+ * - Mouse and trackpad: over the words the gold cursor opens into a disc, as on the home page,
+ *   but inside it the lines say what we'd rather not admit.
  *   The disc is drawn here: a gold copy of the block, set in black, clipped to a circle at the
  *   shared cursor (see Cursor).
  *
@@ -39,18 +38,6 @@ const SENTENCES: Row[][] = [
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/* one word that can roll: it carries a copy of itself just below, out of sight under the mask */
-function W({ i, children }: { i: number; children: React.ReactNode }) {
-  return (
-    <span className="roll-w relative inline-block" style={{ transitionDelay: `${i * 35}ms` }}>
-      {children}
-      <span aria-hidden className="absolute left-0 top-[calc(100%+0.2em)]">
-        {children}
-      </span>
-    </span>
-  );
-}
-
 const tok = (t: Tok) => (typeof t === 'string' ? t : <i className="type-accent normal-case">{t.a}</i>);
 
 type Shown = { shown: boolean; instant: boolean };
@@ -69,7 +56,7 @@ function Block({
   groups: Shown[];
   labelRef?: React.Ref<HTMLParagraphElement>;
   groupRefs?: React.MutableRefObject<HTMLOListElement | null>[];
-  rowRefs: React.MutableRefObject<(HTMLLIElement | null)[]>;
+  rowRefs?: React.MutableRefObject<(HTMLLIElement | null)[]>;
 }) {
   let n = 0;
   return (
@@ -95,7 +82,7 @@ function Block({
                 <li
                   key={r}
                   ref={(el) => {
-                    rowRefs.current[i] = el;
+                    if (rowRefs) rowRefs.current[i] = el;
                   }}
                   className="flex items-start gap-[max(0.6rem,1.6vw)]"
                 >
@@ -108,7 +95,7 @@ function Block({
                     }`}
                   >
                     <Line shown={shown} instant={instant} delay={r * 130} duration={1100}>
-                      <W i={0}>{pad(i + 1)}</W>
+                      {pad(i + 1)}
                     </Line>
                   </span>
                   <p className="type-headline uppercase whitespace-nowrap !leading-[0.98]">
@@ -116,7 +103,7 @@ function Block({
                       {toks.map((t, k) => (
                         <Fragment key={k}>
                           {k > 0 && ' '}
-                          <W i={k + 1}>{tok(t)}</W>
+                          {tok(t)}
                         </Fragment>
                       ))}
                     </Line>
@@ -135,34 +122,23 @@ export default function Manifesto() {
   const wrap = useRef<HTMLDivElement>(null);
   const lens = useRef<HTMLDivElement>(null);
   const rows = useRef<(HTMLLIElement | null)[]>([]);
-  const lensRows = useRef<(HTMLLIElement | null)[]>([]);
 
   const label = useShown<HTMLParagraphElement>(0.5);
   const g1 = useShown<HTMLOListElement>(0.3);
   const g2 = useShown<HTMLOListElement>(0.3);
 
-  // the light and the roll (mouse and trackpad only)
+  // the light (mouse and trackpad only)
   useEffect(() => {
     const el = wrap.current;
     const disc = lens.current;
     if (!el || !disc || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
     let inside = false;
     let drawn = 0;
-    let rolled = -1;
 
-    const roll = (i: number) => {
-      if (i === rolled || reduced) return;
-      [rows.current, lensRows.current].forEach((set) =>
-        set.forEach((li, k) => (k === i ? li?.setAttribute('data-roll', '') : li?.removeAttribute('data-roll')))
-      );
-      rolled = i;
-    };
-
-    // which line the cursor is on: each line is a band from its number to the end of its words
-    const lineAt = (x: number, y: number) =>
-      rows.current.findIndex((li) => {
+    // is the cursor on the words? each line is a band from its number to the end of its words
+    const onText = (x: number, y: number) =>
+      rows.current.some((li) => {
         if (!li) return false;
         const a = li.getBoundingClientRect();
         const right = (li.lastElementChild as HTMLElement).getBoundingClientRect().right;
@@ -176,26 +152,23 @@ export default function Manifesto() {
       cursor.r = 7;
       drawn = 0;
       disc.style.clipPath = 'circle(0px at 0px 0px)';
-      roll(-1);
     };
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
       const r = el.getBoundingClientRect();
       const inBlock = cursor.visible && cursor.y >= r.top && cursor.y <= r.bottom;
-      const line = inBlock && !cursor.overLink ? lineAt(cursor.x, cursor.y) : -1;
-      roll(line);
-      const isIn = line >= 0;
+      const isIn = inBlock && !cursor.overLink && onText(cursor.x, cursor.y);
       if (isIn !== inside) {
         inside = isIn;
         cursor.mode = isIn ? 'reveal' : 'dot';
       }
-      // big enough to read a whole sentence of the other lines through. The light's layer reaches
-      // past the block; near its top and bottom the disc shrinks back into the small cursor, so
-      // it's never cut off and leaving is seamless
+      // bigger than on the home page. The light's layer reaches past the block; near its top and
+      // bottom the disc shrinks back into the small cursor, so it's never cut off and leaving is
+      // seamless
       const d = disc.getBoundingClientRect();
       const edge = Math.min(cursor.y - d.top, d.bottom - cursor.y);
-      const full = Math.min(Math.max(innerWidth * 0.24, 150), 520);
+      const full = Math.min(Math.max(innerWidth * 0.18, 140), 380);
       cursor.revealR = Math.min(full, Math.max(edge, 7));
       let radius = 0;
       if (inside) radius = Math.min(cursor.r, edge);
@@ -214,7 +187,7 @@ export default function Manifesto() {
     const io = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(raf);
       if (entry.isIntersecting) raf = requestAnimationFrame(frame);
-      else if (inside || drawn > 0 || rolled >= 0) reset();
+      else if (inside || drawn > 0) reset();
     });
     io.observe(el);
     return () => {
@@ -239,7 +212,7 @@ export default function Manifesto() {
         className="absolute inset-x-0 -top-[25vh] -bottom-[25vh] pt-[25vh] bg-primary pointer-events-none overflow-hidden"
         style={{ clipPath: 'circle(0px at 0px 0px)' }}
       >
-        <Block alt label={label} groups={groups} rowRefs={lensRows} />
+        <Block alt label={label} groups={groups} />
       </div>
     </div>
   );

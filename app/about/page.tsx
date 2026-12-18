@@ -10,7 +10,7 @@ export const metadata = { title: 'About · Lumnos' };
 
 /*
  * About: the header, then what the studio is (six big numbered lines that rise in as you
- * scroll, roll on hover, and say something else under the light), the team, how we work, and
+ * scroll and say something else under the light), the team, how we work, and
  * a last line that leads to the Contact brief.
  */
 export default function About() {
