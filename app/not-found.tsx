@@ -9,7 +9,7 @@ export const metadata = { title: 'Page not found · Lumnos' };
 export default function NotFound() {
   return (
     // black runs on past the screen's bottom, so the footer only shows once you scroll down to it
-    <section className="relative z-20 bg-black px-4 xs:px-8 pb-[22vh] rounded-b-3xl lg:rounded-b-[40px]">
+    <section className="relative z-20 bg-black px-4 xs:px-8 pb-[22vh] rounded-b-[calc(var(--foot-p,1)*1.5rem)] lg:rounded-b-[calc(var(--foot-p,1)*40px)]">
       <div className="min-h-[100svh] flex flex-col items-center justify-center pt-24">
       <Rise duration={1500}>
         <h1

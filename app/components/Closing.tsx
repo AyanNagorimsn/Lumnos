@@ -18,7 +18,7 @@ const Closing = () => {
   return (
     <section
       id="about"
-      className="px-4 xs:px-8 z-20 relative bg-black w-full mt-16 md:mt-24 lg:mt-32 pt-[8vh] lg:pt-[14vh] pb-[45vh] md:pb-[38vh] lg:pb-[42vh] rounded-b-3xl lg:rounded-b-[40px]"
+      className="px-4 xs:px-8 z-20 relative bg-black w-full mt-16 md:mt-24 lg:mt-32 pt-[8vh] lg:pt-[14vh] pb-[45vh] md:pb-[38vh] lg:pb-[42vh] rounded-b-[calc(var(--foot-p,1)*1.5rem)] lg:rounded-b-[calc(var(--foot-p,1)*40px)]"
     >
       <div className="flex justify-between lg:mx-auto lg:max-w-[80%] flex-col lg:flex-row w-full lg:items-center items-start">
         <RiseLines

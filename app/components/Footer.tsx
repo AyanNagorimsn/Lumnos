@@ -46,6 +46,39 @@ function useReveal() {
     };
   }, []);
 
+  // The last section's bottom corners start square and round off as the footer comes into view:
+  // --foot-p runs 0 to 1 with how much of the footer is showing, and each page's last section
+  // sets its corner radius from it
+  useEffect(() => {
+    const w = wrap.current;
+    if (!w) return;
+    const root = document.documentElement;
+    let raf = 0;
+    let last = -1;
+    const update = () => {
+      raf = 0;
+      // measured from the section's bottom edge, below the 3rem the footer is tucked under it
+      const tuck = -parseFloat(getComputedStyle(w).marginTop) || 0;
+      const r = w.getBoundingClientRect();
+      const span = Math.min(r.height, window.innerHeight) - tuck;
+      const shown = Math.min(Math.max((window.innerHeight - r.top - tuck) / span, 0), 1);
+      const p = Math.round(shown * 1000) / 1000;
+      if (p !== last) root.style.setProperty('--foot-p', String((last = p)));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      root.style.removeProperty('--foot-p');
+    };
+  }, []);
+
   return { wrap, inner };
 }
 

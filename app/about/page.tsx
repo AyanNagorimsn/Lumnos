@@ -16,7 +16,7 @@ export const metadata = { title: 'About · Lumnos' };
 export default function About() {
   return (
     // black runs on past the last line, so the footer only shows once you've scrolled beyond it
-    <section className="flex relative z-20 bg-black flex-col pb-[40vh] lg:pb-[48vh] rounded-b-3xl lg:rounded-b-[40px]">
+    <section className="flex relative z-20 bg-black flex-col pb-[40vh] lg:pb-[48vh] rounded-b-[calc(var(--foot-p,1)*1.5rem)] lg:rounded-b-[calc(var(--foot-p,1)*40px)]">
       <PageHeader
         word="ABOUT"
         lines={[
