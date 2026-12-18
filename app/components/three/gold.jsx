@@ -59,8 +59,8 @@ export function starGeometry() {
     curveSegments: 1,
   });
   geo.translate(0, 0, -(depth - bevel * 2) / 2);
-  const flat = geo.toNonIndexed();
-  geo.dispose();
+  const flat = geo.index ? geo.toNonIndexed() : geo; // extrusions come out non-indexed already
+  if (flat !== geo) geo.dispose();
   flat.computeVertexNormals(); // flat facets
   return flat;
 }
@@ -113,8 +113,8 @@ export function arrowGeometry() {
   geo.translate(0, 0, -(depth - bevel * 2) / 2);
   geo.rotateZ(Math.PI / 4); // point straight up
   geo.translate(0, -Math.SQRT2 - bevel * Math.SQRT2, 0); // tip at the origin
-  const flat = geo.toNonIndexed();
-  geo.dispose();
+  const flat = geo.index ? geo.toNonIndexed() : geo; // extrusions come out non-indexed already
+  if (flat !== geo) geo.dispose();
   flat.computeVertexNormals(); // flat facets
   return flat;
 }

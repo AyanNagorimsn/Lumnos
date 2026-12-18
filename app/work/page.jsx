@@ -4,17 +4,18 @@ import { asset } from '@/app/lib/asset';
 import RiseLines from '../components/RiseLines';
 import PageHeader from '../components/PageHeader';
 
-// Same order as shiningyu.com, newest first. Covers are the top of each design.
+// Same order as shiningyu.com, newest first. Covers are 16:9 shots of each site's hero (wide/),
+// so the widescreen frame shows the whole hero instead of cutting a 4:3 shot.
 const projects = [
-  { title: 'MINDSET2LEARN', image: asset('/images/work/mindset2learn.webp') },
-  { title: 'LOREN PIERCE', image: asset('/images/work/loren-pierce.webp') },
-  { title: 'MARK’S MODPACKS', image: asset('/images/work/epic-legion.webp') },
-  { title: 'MAPALO', image: asset('/images/work/mapalo.webp') },
-  { title: 'GENRETRADE', image: asset('/images/work/genretrade.webp') },
-  { title: 'INDESIGN', image: asset('/images/work/indesign.webp') },
-  { title: 'ACURA', image: asset('/images/work/acura.webp') },
-  { title: 'JOSHUA EDWARDS', image: asset('/images/work/joshua-edwards.webp') },
-  { title: 'COLLISEAM', image: asset('/images/work/colliseam.webp') },
+  { title: 'MINDSET2LEARN', image: asset('/images/work/wide/mindset2learn.webp') },
+  { title: 'LOREN PIERCE', image: asset('/images/work/wide/loren-pierce.webp') },
+  { title: 'MARK’S MODPACKS', image: asset('/images/work/wide/epic-legion.webp') },
+  { title: 'MAPALO', image: asset('/images/work/wide/mapalo.webp') },
+  { title: 'GENRETRADE', image: asset('/images/work/wide/genretrade.webp') },
+  { title: 'INDESIGN', image: asset('/images/work/wide/indesign.webp') },
+  { title: 'ACURA', image: asset('/images/work/wide/acura.webp') },
+  { title: 'JOSHUA EDWARDS', image: asset('/images/work/wide/joshua-edwards.webp') },
+  { title: 'COLLISEAM', image: asset('/images/work/wide/colliseam.webp') },
 ];
 
 export default function Work() {

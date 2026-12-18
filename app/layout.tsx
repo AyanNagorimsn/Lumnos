@@ -49,8 +49,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // browser extensions (Grammarly and the like) add attributes to <html> and <body> before React
+    // loads; suppressHydrationWarning ignores those, and only those, one level deep
+    <html lang="en" suppressHydrationWarning>
       <body
+        suppressHydrationWarning
         className={`dark no-scrollbar relative ${libreItalic.variable} ${montserrat.variable} ${inter.variable} overflow-x-hidden font-sans antialiased`}
       >
         {/* smooth scrolling for every page (it drives the window's own scroll, so fixed and
