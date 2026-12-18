@@ -122,6 +122,7 @@ export default function Manifesto() {
   const wrap = useRef<HTMLDivElement>(null);
   const lens = useRef<HTMLDivElement>(null);
   const rows = useRef<(HTMLLIElement | null)[]>([]);
+  const lensRows = useRef<(HTMLLIElement | null)[]>([]);
 
   const label = useShown<HTMLParagraphElement>(0.5);
   const g1 = useShown<HTMLOListElement>(0.3);
@@ -136,12 +137,15 @@ export default function Manifesto() {
     let inside = false;
     let drawn = 0;
 
-    // is the cursor on the words? each line is a band from its number to the end of its words
+    // is the cursor on the words? each line is a band from its number to the end of its words,
+    // or of the other version's words under the light if those run longer
+    const end = (li: HTMLLIElement | null | undefined) =>
+      li ? (li.lastElementChild as HTMLElement).getBoundingClientRect().right : 0;
     const onText = (x: number, y: number) =>
-      rows.current.some((li) => {
+      rows.current.some((li, i) => {
         if (!li) return false;
         const a = li.getBoundingClientRect();
-        const right = (li.lastElementChild as HTMLElement).getBoundingClientRect().right;
+        const right = Math.max(end(li), end(lensRows.current[i]));
         return x >= a.left - 14 && x <= right + 14 && y >= a.top - 4 && y <= a.bottom + 4;
       });
 
@@ -212,7 +216,7 @@ export default function Manifesto() {
         className="absolute inset-x-0 -top-[25vh] -bottom-[25vh] pt-[25vh] bg-primary pointer-events-none overflow-hidden"
         style={{ clipPath: 'circle(0px at 0px 0px)' }}
       >
-        <Block alt label={label} groups={groups} />
+        <Block alt label={label} groups={groups} rowRefs={lensRows} />
       </div>
     </div>
   );
