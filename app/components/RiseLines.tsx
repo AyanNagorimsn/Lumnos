@@ -13,7 +13,7 @@ import { createElement, useEffect, useRef, useState } from 'react';
 const EASE = 'cubic-bezier(0.65, 0, 0.25, 1)'; // slow start, smooth glide, soft landing
 
 /* True once the element has come into view (or straight away with reduced motion) */
-function useShown<T extends Element>(threshold = 0.35) {
+export function useShown<T extends Element>(threshold = 0.35) {
   const ref = useRef<T | null>(null);
   const [shown, setShown] = useState(false);
   const [instant, setInstant] = useState(false);
@@ -40,7 +40,7 @@ function useShown<T extends Element>(threshold = 0.35) {
   return { ref, shown, instant };
 }
 
-function Line({
+export function Line({
   children,
   shown,
   instant,

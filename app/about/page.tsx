@@ -9,8 +9,8 @@ import Process from '../components/about/Process';
 export const metadata = { title: 'About · Lumnos' };
 
 /*
- * About: the header, then what the studio is (four numbered lines that take turns as you
- * scroll), the team, how we work, and a last line that leads to the Contact brief.
+ * About: the header, then what the studio is (two big numbered sentences that rise in as
+ * you scroll), the team, how we work, and a last line that leads to the Contact brief.
  */
 export default function About() {
   return (
