@@ -188,3 +188,8 @@ button:focus-visible {
    back in once the new page is uncovered */
 nav.navbar { transition-property: transform, opacity; }
 html[data-pt] nav.navbar { opacity: 0; transition-duration: 300ms; }
+
+/* About manifesto: on hover a line's words roll up, one after another, and the same words come
+   up from below (each word carries its copy under it; see Manifesto) */
+.roll-w { transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1); }
+[data-roll] .roll-w { transform: translateY(calc(-100% - 0.2em)); }

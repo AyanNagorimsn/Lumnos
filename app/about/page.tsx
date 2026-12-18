@@ -9,8 +9,9 @@ import Process from '../components/about/Process';
 export const metadata = { title: 'About · Lumnos' };
 
 /*
- * About: the header, then what the studio is (two big numbered sentences that rise in as
- * you scroll), the team, how we work, and a last line that leads to the Contact brief.
+ * About: the header, then what the studio is (six big numbered lines that rise in as you
+ * scroll, roll on hover, and say something else under the light), the team, how we work, and
+ * a last line that leads to the Contact brief.
  */
 export default function About() {
   return (
@@ -31,7 +32,7 @@ export default function About() {
       <Team />
       <Process />
 
-      <div className="px-4 xs:px-8 mt-[26vh] lg:mt-[34vh]">
+      <div className="px-4 xs:px-8 mt-[18vh] lg:mt-[24vh]">
         <RiseLines
           className="type-headline text-[#F3F1EA] text-[clamp(2.25rem,6vw,7rem)]"
           lines={[

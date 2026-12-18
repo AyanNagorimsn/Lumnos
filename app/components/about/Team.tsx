@@ -80,7 +80,7 @@ export default function Team() {
   }, []);
 
   return (
-    <div className="px-4 xs:px-8 mt-[24vh] lg:mt-[34vh]">
+    <div className="px-4 xs:px-8 mt-[16vh] lg:mt-[22vh]">
       <RiseLines
         className="type-headline text-[#F3F1EA] text-[clamp(2rem,4.4vw,5rem)]"
         lines={[
