@@ -164,11 +164,25 @@ export function domeGeometry() {
   geo.computeVertexNormals(); // flat facets
   return geo;
 }
-// A cut sphere: a geodesic ball of 80 flat triangles, so the gold edge lines draw an even net
-// over it as it turns. Centred, radius 1.
-export function orbGeometry() {
-  const geo = new THREE.IcosahedronGeometry(1, 1);
-  geo.computeVertexNormals(); // already non-indexed: one normal per triangle, flat facets
+// A rippled pebble (Bloom no. 57), cut like the ring and the coin: a 16-sided disc whose face
+// steps down in rings from a small raised centre, like a drop in still water, with a chamfered
+// rim and a flat back. Every cut is a flat facet, so the edge lines trace the rings. Built facing
+// +z, radius 1.
+export function rippleGeometry() {
+  const sides = 16;
+  // the profile, from the middle of the back, out round the rim, and in across the face
+  const profile = [
+    [0, -0.12], [0.62, -0.12], [0.92, -0.06], [1, 0], // back and lower chamfer
+    [0.92, 0.1], [0.7, 0.12], // upper chamfer, outer ring
+    [0.64, 0.06], [0.56, 0.06], // first ripple down
+    [0.5, 0.14], [0.32, 0.15], // middle ring
+    [0.27, 0.08], [0.2, 0.08], // second ripple down
+    [0.12, 0.19], [0, 0.2], // the raised centre
+  ];
+  const geo = new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), sides).toNonIndexed();
+  geo.rotateX(Math.PI / 2); // face the camera
+  geo.rotateZ(Math.PI / sides); // a flat side, not a corner, at the top
+  geo.computeVertexNormals(); // flat facets
   return geo;
 }
 
@@ -231,8 +245,8 @@ export const SHAPES = {
   ring: { make: ringGeometry, tilt: [0.18, 0, 0], scale: 1.08, sway: 0.42 },
   // tipped toward the viewer so you see the table and crown facets as it turns
   brilliant: { make: brilliantGeometry, tilt: [0.32, 0, 0.1], scale: 0.95 },
-  // tipped so a point, not a flat face, sits at the top as it turns
-  orb: { make: orbGeometry, tilt: [0.3, 0, 0.2], scale: 0.9 },
+  // faces you, tipped back a little to show its ripples, and sways rather than turning edge-on
+  ripple: { make: rippleGeometry, tilt: [0.38, 0, 0.1], scale: 0.92, sway: 0.3 },
 };
 
 // Subtle grain for the surface finish (like the worn texture in the original renders)
