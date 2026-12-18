@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 
@@ -164,24 +165,55 @@ export function domeGeometry() {
   geo.computeVertexNormals(); // flat facets
   return geo;
 }
-// A rippled pebble (Bloom no. 57), cut like the ring and the coin: a 16-sided disc whose face
-// steps down in rings from a small raised centre, like a drop in still water, with a chamfered
-// rim and a flat back. Every cut is a flat facet, so the edge lines trace the rings. Built facing
-// +z, radius 1.
-export function rippleGeometry() {
-  const sides = 16;
-  // the profile, from the middle of the back, out round the rim, and in across the face
-  const profile = [
-    [0, -0.12], [0.62, -0.12], [0.92, -0.06], [1, 0], // back and lower chamfer
-    [0.92, 0.1], [0.7, 0.12], // upper chamfer, outer ring
-    [0.64, 0.06], [0.56, 0.06], // first ripple down
-    [0.5, 0.14], [0.32, 0.15], // middle ring
-    [0.27, 0.08], [0.2, 0.08], // second ripple down
-    [0.12, 0.19], [0, 0.2], // the raised centre
+// A bored cube (Bloom no. 9): a hollow box with a round hole straight through the middle of
+// every face, so you see through it as it turns. Thick walls, so each hole has a short bore. The
+// bores are cut fine enough to look smooth, so the edge lines only trace the cube's edges, the
+// box inside and the rim of each hole. Centred, half-width 1.
+export function boredCubeGeometry() {
+  const A = 1; // outer half-width
+  const T = 0.28; // wall thickness
+  const a = A - T; // inner half-width
+  const R = 0.58; // hole radius
+  const N = 48; // segments round each hole (7.5 degrees: below the edge-line angle)
+  const ring = Array.from({ length: N }, (_, k) => {
+    const t = (k / N) * Math.PI * 2;
+    return new THREE.Vector2(Math.cos(t) * R, Math.sin(t) * R);
+  });
+  // one side of the box, facing +z: the outer face, the inner face and the bore between
+  const face = (half) => {
+    const sq = new THREE.Shape([
+      new THREE.Vector2(-half, -half), new THREE.Vector2(half, -half),
+      new THREE.Vector2(half, half), new THREE.Vector2(-half, half),
+    ]);
+    sq.holes.push(new THREE.Path([...ring].reverse()));
+    return new THREE.ShapeGeometry(sq).toNonIndexed();
+  };
+  const outer = face(A);
+  outer.translate(0, 0, A);
+  const inner = face(a);
+  inner.rotateY(Math.PI); // turned round to face the middle of the box
+  inner.translate(0, 0, a);
+  const bore = [];
+  for (let k = 0; k < N; k++) {
+    const p = ring[k];
+    const q = ring[(k + 1) % N];
+    bore.push(p.x, p.y, A, q.x, q.y, A, p.x, p.y, a);
+    bore.push(q.x, q.y, A, q.x, q.y, a, p.x, p.y, a);
+  }
+  const wall = new THREE.BufferGeometry();
+  wall.setAttribute("position", new THREE.Float32BufferAttribute(bore, 3));
+  const side = mergeGeometries([outer, inner, wall].map((g) => {
+    g.deleteAttribute("normal");
+    g.deleteAttribute("uv");
+    return g;
+  }));
+  // the six sides
+  const turns = [
+    (g) => g, (g) => g.rotateY(Math.PI), (g) => g.rotateY(Math.PI / 2),
+    (g) => g.rotateY(-Math.PI / 2), (g) => g.rotateX(-Math.PI / 2), (g) => g.rotateX(Math.PI / 2),
   ];
-  const geo = new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), sides).toNonIndexed();
-  geo.rotateX(Math.PI / 2); // face the camera
-  geo.rotateZ(Math.PI / sides); // a flat side, not a corner, at the top
+  const geo = mergeGeometries(turns.map((turn) => turn(side.clone())));
+  [outer, inner, wall, side].forEach((g) => g.dispose());
   geo.computeVertexNormals(); // flat facets
   return geo;
 }
@@ -245,8 +277,8 @@ export const SHAPES = {
   ring: { make: ringGeometry, tilt: [0.18, 0, 0], scale: 1.08, sway: 0.42 },
   // tipped toward the viewer so you see the table and crown facets as it turns
   brilliant: { make: brilliantGeometry, tilt: [0.32, 0, 0.1], scale: 0.95 },
-  // faces you, tipped back a little to show its ripples, and sways rather than turning edge-on
-  ripple: { make: rippleGeometry, tilt: [0.38, 0, 0.1], scale: 0.92, sway: 0.3 },
+    // tipped toward you so you see the top and two sides as it turns, like the Bloom render
+  cube: { make: boredCubeGeometry, tilt: [-0.45, 0, 0.16], scale: 0.55 },
 };
 
 // Subtle grain for the surface finish (like the worn texture in the original renders)

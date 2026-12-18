@@ -6,7 +6,7 @@
  * right, so the section feels layered. On a phone they stack, alternating sides, under the line.
  *
  * Portraits are black and white, baked into the files in public/images/team. Someone who'd
- * rather not show their face gets a rippled black pebble, swaying slowly, in their
+ * rather not show their face gets a bored black cube, turning slowly, in their
  * frame, in black and white like the photos.
  */
 
@@ -15,14 +15,14 @@ import RiseLines from '../RiseLines';
 import Shape from '../Shape';
 import { asset } from '../../lib/asset';
 
-type Member = { name: string; role: string; src?: string; shape?: 'ripple' };
+type Member = { name: string; role: string; src?: string; shape?: 'cube' };
 
 const TEAM: Member[] = [
   { name: 'Graeme E. Smith', role: 'Project Manager', src: asset('/images/team/graeme.webp') },
   { name: 'Shining Yu', role: 'Lead Designer', src: asset('/images/team/shining.webp') },
   { name: 'Jessie Siisala', role: 'Developer', src: asset('/images/team/jessie.webp') },
-  // no photo, by choice: his frame holds a rippled black pebble instead
-  { name: 'Ayan Nagori', role: 'Developer', shape: 'ripple' },
+  // no photo, by choice: his frame holds a bored black cube instead
+  { name: 'Ayan Nagori', role: 'Developer', shape: 'cube' },
 ];
 
 // where each portrait sits in the tall wide-screen stage, and how fast it drifts (more = faster)
