@@ -59,11 +59,15 @@ export default function RootLayout({
         <ScrollReset />
         <PageTransition />
         <Navbar />
-        {children}
+        {/* the page, and the hero's 3D room laid over it, in one layer the page change can move
+            (the footer stays out: its reveal pins it to the screen, which a moving layer breaks) */}
+        <div id="page">
+          {children}
+          {/* the hero's 3D room, built once and kept across page changes */}
+          <StudioHost />
+        </div>
 
         <Footer />
-        {/* the hero's 3D room, built once and kept across page changes */}
-        <StudioHost />
         <Cursor />
       </body>
     </html>

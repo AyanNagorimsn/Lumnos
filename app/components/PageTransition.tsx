@@ -6,11 +6,11 @@ import { useLenis } from 'lenis/react';
 
 /*
  * The change between pages: an edge of the site's black rises up the screen and the page goes
- * under it, the nav fading with it; the new page is put in place (at its top) while covered; then
- * the black carries on down and off the screen, uncovering the new page from the top while its
- * heading rises in, and the nav comes back last.
+ * under it, drifting up and dimming as it goes, the nav fading with it; the new page is put in
+ * place (at its top) while covered; then the black carries on down and off the screen,
+ * uncovering the new page from the top as it drifts up into place, and the nav comes back last.
  *
- * One screen-sized panel, moved with transforms only, so it stays smooth while the next page is
+ * One screen-sized panel and the page layer (#page in the layout), moved with transforms only, so it stays smooth while the next page is
  * being built. It takes over clicks on links to the site's own pages (including the page you're
  * on, which it covers, takes back to the top, and uncovers). Links with a hash, new-tab clicks
  * and the browser's back and forward buttons are left alone.
@@ -20,6 +20,8 @@ const COVER_MS = 550;
 const HOLD_MS = 60; // a beat of plain black once the new page is in place
 const REVEAL_MS = 750;
 const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+const DRIFT_OUT = '-7vh'; // how far the old page drifts up as it's covered
+const DRIFT_IN = '9vh'; // and how far below its place the new one starts
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -48,13 +50,27 @@ export default function PageTransition() {
 
     const move = (from: string, to: string, ms: number) =>
       el.animate([{ transform: from }, { transform: to }], { duration: ms, easing: EASE, fill: 'forwards' }).finished;
+    const page = () => document.getElementById('page');
+    // while it moves, the page layer is lifted above the footer, as its sections are at rest
+    const lift = (p: HTMLElement | null, on: boolean) => {
+      if (!p) return;
+      p.style.position = on ? 'relative' : '';
+      p.style.zIndex = on ? '20' : '';
+    };
 
     const go = async (path: string, same: boolean) => {
       busy.current = true;
       el.style.visibility = 'visible';
       el.style.pointerEvents = 'auto';
       root.dataset.pt = 'out'; // the nav fades out (see globals.css)
+      const old = page();
+      lift(old, true);
+      const drift = old?.animate(
+        [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${DRIFT_OUT})`, opacity: 0.45 }],
+        { duration: COVER_MS, easing: EASE, fill: 'forwards' }
+      );
       await move('translateY(100%)', 'translateY(0)', COVER_MS);
+      drift?.cancel(); // covered: back in place for the new page
 
       if (same) {
         lenis?.scrollTo(0, { immediate: true, force: true });
@@ -68,7 +84,14 @@ export default function PageTransition() {
       await wait(HOLD_MS);
 
       root.dataset.pt = 'in';
+      const next = page();
+      const rise = next?.animate([{ transform: `translateY(${DRIFT_IN})` }, { transform: 'translateY(0)' }], {
+        duration: REVEAL_MS + 150,
+        easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)',
+      });
       await move('translateY(0)', 'translateY(100%)', REVEAL_MS);
+      await rise?.finished.catch(() => {});
+      lift(next, false);
       el.getAnimations().forEach((a) => a.cancel());
       el.style.visibility = 'hidden';
       el.style.pointerEvents = 'none';
