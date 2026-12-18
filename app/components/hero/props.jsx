@@ -479,7 +479,7 @@ export function Desk() {
  * Pinboard above the desk: real project prints, gold pins, notes, a swatch card
  * ---------------------------------------------------------------------------------------- */
 const PRINTS = [
-  { src: asset("/images/work/joe-mcdavid.webp"), x: -0.5, y: 0.135, r: 0.03 },
+  { src: asset("/images/work/loren-pierce.webp"), x: -0.5, y: 0.135, r: 0.03 },
   { src: asset("/images/work/mapalo.webp"), x: -0.1, y: 0.145, r: -0.02 },
   { src: asset("/images/work/genretrade.webp"), x: 0.3, y: 0.13, r: 0.015 },
   { src: asset("/images/work/epic-legion.webp"), x: -0.44, y: -0.135, r: -0.025 },

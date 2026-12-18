@@ -7,7 +7,7 @@ import PageHeader from '../components/PageHeader';
 // Same order as shiningyu.com, newest first. Covers are the top of each design.
 const projects = [
   { title: 'MINDSET2LEARN', image: asset('/images/work/mindset2learn.webp') },
-  { title: 'JOE MCDAVID', image: asset('/images/work/joe-mcdavid.webp') },
+  { title: 'LOREN PIERCE', image: asset('/images/work/loren-pierce.webp') },
   { title: 'MARK’S MODPACKS', image: asset('/images/work/epic-legion.webp') },
   { title: 'MAPALO', image: asset('/images/work/mapalo.webp') },
   { title: 'GENRETRADE', image: asset('/images/work/genretrade.webp') },

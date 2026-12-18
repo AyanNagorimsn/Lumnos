@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image, { StaticImageData } from 'next/image';
 // Covers from shiningyu.com (the top of each design). They are also the posters for the videos.
 import mindset2learn from '@/public/images/work/mindset2learn.webp';
-import joeMcdavid from '@/public/images/work/joe-mcdavid.webp';
+import lorenPierce from '@/public/images/work/loren-pierce.webp';
 import marksModpacks from '@/public/images/work/epic-legion.webp';
 import acura from '@/public/images/work/acura.webp';
 import indesign from '@/public/images/work/indesign.webp';
@@ -105,14 +105,14 @@ const RecentWorks = () => {
           meta: { kind: "EDUCATION", year: "2026" },
         },
         {
-          id: "joe-mcdavid",
-          title: "Joe McDavid",
+          id: "loren-pierce",
+          title: "Loren Pierce",
           px: "px-20",
           py: "py-36",
           imgWidth: "w-96",
-          imgSrc: joeMcdavid,
-          video: asset("/videos/work/joe-mcdavid.mp4"),
-          meta: { kind: "EDITORIAL", year: "" },
+          imgSrc: lorenPierce,
+          video: asset("/videos/work/loren-pierce.mp4"),
+          meta: { kind: "PHOTOGRAPHY", year: "2026" },
         },
       ],
       containerClass: "flex justify-between mt-[40vh]",
