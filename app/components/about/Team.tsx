@@ -6,7 +6,7 @@
  * right, so the section feels layered. On a phone they stack, alternating sides, under the line.
  *
  * Portraits are black and white, baked into the files in public/images/team. Someone who'd
- * rather not show their face gets the studio's gold gem, turning slowly, in their frame.
+ * rather not show their face gets a slowly turning gold knot in their frame.
  */
 
 import { useEffect, useRef } from 'react';
@@ -14,14 +14,14 @@ import RiseLines from '../RiseLines';
 import Shape from '../Shape';
 import { asset } from '../../lib/asset';
 
-type Member = { name: string; role: string; src?: string; gem?: boolean };
+type Member = { name: string; role: string; src?: string; shape?: 'knot' };
 
 const TEAM: Member[] = [
   { name: 'Graeme E. Smith', role: 'Project Manager', src: asset('/images/team/graeme.webp') },
   { name: 'Shining Yu', role: 'Lead Designer', src: asset('/images/team/shining.webp') },
   { name: 'Jessie Siisala', role: 'Developer', src: asset('/images/team/jessie.webp') },
-  // no photo, by choice: his frame holds the studio's gold gem instead
-  { name: 'Ayan Nagori', role: 'Developer', gem: true },
+  // no photo, by choice: his frame holds a gold knot instead
+  { name: 'Ayan Nagori', role: 'Developer', shape: 'knot' },
 ];
 
 // where each portrait sits in the tall wide-screen stage, and how fast it drifts (more = faster)
@@ -43,9 +43,9 @@ function Portrait({ m, className = '' }: { m: Member; className?: string }) {
   return (
     <figure className={className}>
       <div className="relative aspect-[3/4] overflow-hidden border border-[#F3F1EA]/10 bg-[#F3F1EA]/[0.03]">
-        {m.gem && (
+        {m.shape && (
           <div className="absolute inset-[6%]">
-            <Shape type="brilliant" speed={0.35} cursorLight />
+            <Shape type={m.shape} speed={0.3} cursorLight />
           </div>
         )}
         {m.src && <img src={m.src} alt={m.name} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />}
