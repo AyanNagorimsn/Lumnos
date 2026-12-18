@@ -6,7 +6,8 @@
  * right, so the section feels layered. On a phone they stack, alternating sides, under the line.
  *
  * Portraits are black and white, baked into the files in public/images/team. Someone who'd
- * rather not show their face gets a slowly turning cut sphere in their frame.
+ * rather not show their face gets a slowly turning cut sphere in their frame, in black and
+ * white like the photos.
  */
 
 import { useEffect, useRef } from 'react';
@@ -44,7 +45,8 @@ function Portrait({ m, className = '' }: { m: Member; className?: string }) {
     <figure className={className}>
       <div className="relative aspect-[3/4] overflow-hidden border border-[#F3F1EA]/10 bg-[#F3F1EA]/[0.03]">
         {m.shape && (
-          <div className="absolute inset-[6%]">
+          <div className="absolute inset-[6%] grayscale">
+            {/* in black and white, like the photos */}
             <Shape type={m.shape} speed={0.3} cursorLight />
           </div>
         )}
