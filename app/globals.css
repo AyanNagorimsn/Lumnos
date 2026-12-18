@@ -183,3 +183,8 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .shutter-glint { animation: none; opacity: 0; }
 }
+
+/* Page changes (PageTransition): the nav fades out as the page goes under the black, and fades
+   back in once the new page is uncovered */
+nav.navbar { transition-property: transform, opacity; }
+html[data-pt] nav.navbar { opacity: 0; transition-duration: 300ms; }
