@@ -167,3 +167,19 @@ button:focus-visible {
   outline-offset: 6px;
   border-radius: 4px;
 }
+
+/* The loading line's glint: a soft highlight that runs along the gold line while the room loads.
+   A transform animation, so the browser keeps it moving even while the page is busy. */
+.shutter-glint {
+  left: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 214, 0.9), transparent);
+  animation: shutter-glint 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+@keyframes shutter-glint {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shutter-glint { animation: none; opacity: 0; }
+}

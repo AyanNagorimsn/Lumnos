@@ -27,8 +27,8 @@ import { cursor } from "../Cursor";
 import { studioLoad } from "./StudioHost";
 
 /* ------------------------------------------------------------------------------------------
- * Quality. The loading screen (the shutters) stays shut until the room is really ready: code,
- * textures, every shader compiled, and a short speed test. If this computer can't hold a smooth
+ * Quality. The loading screen (Shutters, a page layer over the window) stays shut until the room
+ * is really ready: code, textures, every shader compiled, and a short speed test. If this computer can't hold a smooth
  * frame rate at a level, it drops a level and tests again, all before the shutters open, so
  * nothing has to recompile (and stutter) once you can see the room.
  * ---------------------------------------------------------------------------------------- */
@@ -69,8 +69,11 @@ function TextureProgress() {
   return null;
 }
 
-/* Compile every shader up front, then time a few frames; step quality down if it's too slow */
-function Warmup({ quality, setQuality }) {
+/* Compile every shader up front, then time a few frames; step quality down if it's too slow.
+   Nothing is drawn while the shaders compile (setCompiled holds the frame loop off): a frame
+   drawn then needs every shader at once, and the browser stops dead until the graphics driver
+   has built them all, seconds on end. Compiled in the background instead, the page stays free. */
+function Warmup({ quality, setQuality, setCompiled }) {
   const { gl, scene, camera } = useThree();
   const phase = useRef("compile");
   const samples = useRef([]);
@@ -81,18 +84,28 @@ function Warmup({ quality, setQuality }) {
     samples.current = [];
     last.current = 0;
     studioLoad.progress(0.6);
+    setCompiled(false);
+    // The room is drawn into the effects' off-screen buffer, not straight to the screen, and a
+    // shader built for one isn't the one used for the other (colour handling differs). So build
+    // them with an off-screen target bound, or the first real frame builds them all again.
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+    const before = gl.getRenderTarget();
+    gl.setRenderTarget(target);
     const compiled = gl.compileAsync ? gl.compileAsync(scene, camera) : Promise.resolve(gl.compile(scene, camera));
+    gl.setRenderTarget(before);
+    compiled.finally(() => target.dispose());
     compiled
       .catch(() => {})
       .then(() => {
         if (dead) return;
+        setCompiled(true);
         phase.current = "bench";
         studioLoad.progress(0.72);
       });
     return () => {
       dead = true;
     };
-  }, [quality, gl, scene, camera]);
+  }, [quality, gl, scene, camera, setCompiled]);
   useFrame(() => {
     if (phase.current !== "bench") return;
     const now = performance.now();
@@ -110,7 +123,6 @@ function Warmup({ quality, setQuality }) {
   return null;
 }
 import { cardOpening, roundedOpening } from "./windowShape";
-import WindowShutters from "./WindowShutters";
 import {
   ArcLamp,
   Chair,
@@ -237,7 +249,7 @@ function Clickables({ pointer, targets, active }) {
   return null;
 }
 
-function Scene({ pointer, reducedMotion, frame, active, quality, setQuality }) {
+function Scene({ pointer, reducedMotion, frame, active, quality, setQuality, setCompiled }) {
   const q = QUALITY[quality];
   const { size } = useThree();
   const aspect = size.width / Math.max(size.height, 1);
@@ -267,13 +279,12 @@ function Scene({ pointer, reducedMotion, frame, active, quality, setQuality }) {
       <TextureProgress />
 
       <WindowWall layout={layout} frame={frame} env={env} />
-      <WindowShutters layout={layout} env={env} />
       <Room halfWidth={4} />
       <Suspense fallback={null}>
         <Desk />
         <Pinboard />
         {/* mounts once the textured props have loaded */}
-        <Warmup quality={quality} setQuality={setQuality} />
+        <Warmup quality={quality} setQuality={setQuality} setCompiled={setCompiled} />
       </Suspense>
       <Rug />
       <Chair />
@@ -303,6 +314,7 @@ export default function HeroStudio({ frame = "card", active = true }) {
   activeRef.current = active;
   const { ref: inViewRef, inView } = useInView({ rootMargin: "100px" });
   const [quality, setQuality] = useState(startingQuality);
+  const [compiled, setCompiled] = useState(false); // no frames until the shaders are built
   // never render more pixels than the screen has (a 1x screen at 1.5x is 2.25x the work)
   const screenDpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
   const [dpr, setDpr] = useState(() => Math.min(QUALITY[quality].dpr, screenDpr));
@@ -357,7 +369,7 @@ export default function HeroStudio({ frame = "card", active = true }) {
         dpr={dpr}
         camera={{ near: 0.1, far: 40 }}
         gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
-        frameloop={inView && active ? "always" : "never"}
+        frameloop={compiled && inView && active ? "always" : "never"}
       >
         {/* if it struggles later anyway, only shed pixels: that needs no recompiling */}
         <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(0.7, d * 0.85))} />
@@ -368,6 +380,7 @@ export default function HeroStudio({ frame = "card", active = true }) {
           active={activeRef}
           quality={quality}
           setQuality={setQuality}
+          setCompiled={setCompiled}
         />
       </Canvas>
     </div>
