@@ -144,7 +144,7 @@ export default function ContactBrief() {
       <ContactArrow guide={guide} />
       <div
         ref={sentenceRef}
-        className="relative type-headline text-[#F3F1EA] text-[clamp(1.6rem,6.4vw,2.4rem)] md:text-[clamp(2rem,4.6vw,3rem)] lg:text-[clamp(2.5rem,3.3vw,4rem)] !leading-[1.5] pr-[2em] lg:pr-0"
+        className="relative type-headline text-[#F3F1EA] text-[clamp(1.6rem,6.4vw,2.4rem)] md:text-[clamp(2rem,4.6vw,3rem)] lg:text-[clamp(2.5rem,3.3vw,4rem)] 3xl:text-[3.1vw] !leading-[1.5] pr-[2em] lg:pr-0"
       >
         <p>
           Hi, I’m{' '}

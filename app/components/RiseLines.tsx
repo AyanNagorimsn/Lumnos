@@ -25,6 +25,8 @@ export function useShown<T extends Element>(threshold = 0.35) {
       setShown(true);
       return;
     }
+    // a block taller than the screen can never be 35% on screen, so ask for less of it
+    const h = el.getBoundingClientRect().height;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -32,7 +34,7 @@ export function useShown<T extends Element>(threshold = 0.35) {
           io.disconnect();
         }
       },
-      { threshold }
+      { threshold: h > 0 ? Math.min(threshold, (window.innerHeight / h) * 0.4) : threshold }
     );
     io.observe(el);
     return () => io.disconnect();

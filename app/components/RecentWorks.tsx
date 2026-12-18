@@ -100,9 +100,9 @@ const RecentWorks = () => {
         {
           id: "mindset2learn",
           title: "Mindset2Learn",
-          px: "lg:px-14",
-          py: "lg:py-28",
-          imgWidth: "lg:w-64",
+          px: "lg:px-14 3xl:px-20",
+          py: "lg:py-28 3xl:py-40",
+          imgWidth: "lg:w-64 3xl:w-96",
           imgSrc: mindset2learn,
           video: asset("/videos/work/mindset2learn.mp4"),
           meta: { kind: "EDUCATION", year: "2026" },
@@ -110,9 +110,9 @@ const RecentWorks = () => {
         {
           id: "loren-pierce",
           title: "Loren Pierce",
-          px: "lg:px-20",
-          py: "lg:py-36",
-          imgWidth: "lg:w-96",
+          px: "lg:px-20 3xl:px-28",
+          py: "lg:py-36 3xl:py-52",
+          imgWidth: "lg:w-96 3xl:w-[36rem]",
           imgSrc: lorenPierce,
           video: asset("/videos/work/loren-pierce.mp4"),
           meta: { kind: "PHOTOGRAPHY", year: "2026" },
@@ -126,11 +126,11 @@ const RecentWorks = () => {
         {
           id: "marks-modpacks",
           title: "Mark’s Modpacks",
-          px: "lg:px-24",
-          py: "lg:py-48",
+          px: "lg:px-24 3xl:px-36",
+          py: "lg:py-48 3xl:py-72",
           imgSrc: marksModpacks,
           video: asset("/videos/work/marks-modpacks.mp4"),
-          imgWidth: "lg:w-[32rem]",
+          imgWidth: "lg:w-[32rem] 3xl:w-[48rem]",
           meta: { kind: "GAMING", year: "2023–2026" },
         },
       ],
@@ -142,9 +142,9 @@ const RecentWorks = () => {
         {
           id: "acura",
           title: "Acura",
-          px: "lg:px-20",
-          py: "lg:py-36",
-          imgWidth: "lg:w-96",
+          px: "lg:px-20 3xl:px-28",
+          py: "lg:py-36 3xl:py-52",
+          imgWidth: "lg:w-96 3xl:w-[36rem]",
           imgSrc: acura,
           video: asset("/videos/work/acura.mp4"),
           meta: { kind: "REAL ESTATE", year: "" },
@@ -152,9 +152,9 @@ const RecentWorks = () => {
         {
           id: "indesign",
           title: "Indesign",
-          px: "lg:px-20",
-          py: "lg:py-28",
-          imgWidth: "lg:w-64",
+          px: "lg:px-20 3xl:px-28",
+          py: "lg:py-28 3xl:py-40",
+          imgWidth: "lg:w-64 3xl:w-96",
           imgSrc: indesign,
           video: asset("/videos/work/indesign.mp4"),
           meta: { kind: "BRIDAL FASHION", year: "" },
@@ -195,7 +195,7 @@ const RecentWorks = () => {
                 <div
                   className={`relative bg-[#F3F1EA] px-[8%] pt-[20%] pb-[14%] ${article.px} ${article.py}`}
                 >
-                  <h1 className="absolute top-3 left-3 text-xs sm:text-sm lg:text-base xl:text-lg 2xl:text-xl type-label text-black">
+                  <h1 className="absolute top-3 left-3 text-xs sm:text-sm lg:text-base xl:text-lg 2xl:text-xl 3xl:text-2xl type-label text-black">
                     {article.title}
                   </h1>
                   {'video' in article && article.video ? (
@@ -214,7 +214,7 @@ const RecentWorks = () => {
                   )}
                 </div>
 
-                <div className="flex type-label justify-between gap-4 mt-2 lg:mt-0 text-xs sm:text-sm lg:text-base">
+                <div className="flex type-label justify-between gap-4 mt-2 lg:mt-0 text-xs sm:text-sm lg:text-base 3xl:text-xl">
                   <h2>{article.meta.kind}</h2>
                   <h2>{article.meta.year}</h2>
                 </div>
